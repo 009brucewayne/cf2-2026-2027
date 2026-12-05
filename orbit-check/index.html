@@ -121,6 +121,10 @@
   .ans .lab { display: none; font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 4px; }
   .answers.locked .ans { cursor: default; opacity: .72; }
   .answers.locked .ans .lab { display: block; }
+  .ans .mine { display: block; font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 4px; color: #9fd3ff; }
+  .ans .mine[hidden] { display: none; }
+  .ans.honest { box-shadow: inset 0 0 0 2px #9fd3ff; }
+  .ask b { color: var(--gold); }
   .answers.locked .ans.t-ordered { border-color: var(--gold); background: #2a2515; opacity: 1; }
   .answers.locked .ans.t-ordered .lab { color: var(--gold); }
   .answers.locked .ans.t-excess .lab { color: #ff9068; }
@@ -212,12 +216,12 @@
     <p class="lead">Your life is a galaxy. Every relationship is an orbit, and each one can be in order, burning too hot, or drifting away.</p>
   </div>
   <section class="panel">
-    <h2>Six orbits, close to far</h2>
+    <h2>The order of love, first to last</h2>
     <ul class="orbit-list" id="introOrbits"></ul>
   </section>
   <section class="panel">
     <h2>How it works</h2>
-    <p>Ten real moments. Three answers each. Pick what you would most likely do, not what sounds best. It takes about 8 minutes.</p>
+    <p>Ten real moments where two loves pull against each other. Every card gets two taps. First, what you would honestly do. Nobody sees it and it is not scored. Second, the answer that keeps God's order and breaks no Church teaching. That one counts for team points. About 8 minutes, then you talk it over in your group.</p>
     <div class="key" style="margin-top:14px">
       <div><span class="dot gold"></span><span><b>In orbit</b> Love in the right order.</span></div>
       <div><span class="dot hot"></span><span><b>Too much</b> Overdone, off balance.</span></div>
@@ -241,7 +245,7 @@
   </div>
   <div class="track" id="track" aria-hidden="true"></div>
   <p class="scenario" id="scenario"></p>
-  <p class="ask">What would you most likely do?</p>
+  <p class="ask" id="askLine">What would you most likely do?</p>
   <div class="answers" id="answers"></div>
   <section class="reveal" id="reveal" hidden aria-live="polite">
     <h3 id="revVerdict"></h3>
@@ -291,7 +295,7 @@
   <h2 class="big" id="leadTitle" tabindex="-1">Orbit Check score</h2>
   <div class="box">
     <div class="score" id="leadScore"></div>
-    <div class="of">in-orbit answers out of 10</div>
+    <div class="of">in-order answers out of 10</div>
     <div class="meter" id="leadMeter" aria-hidden="true"></div>
   </div>
   <p class="who">Leader: check the number and award team points. Boys vs. girls.</p>
@@ -301,116 +305,107 @@
 <script>
 /* ===== EDIT HERE: every source tag lives in this one list. Cards below point at these keys. ===== */
 const SOURCES = {
-  mark1231:    'Mark 12:31',
-  ccc2264:     'CCC 2264',
-  ccc1809:     'CCC 1809',
-  rev316:      'Revelation 3:16',
-  ps13914:     'Psalm 139:14',
-  john419:     '1 John 4:19',
-  ccc2567:     'CCC 2567',
-  ccc1766:     'CCC 1766',
-  ccc1849:     'CCC 1849',
-  ccc336:      'CCC 336',
-  ccc956:      'CCC 956',
-  ccc958:      'CCC 958',
-  ccc1032:     'CCC 1032',
-  ex2012:      'Exodus 20:12',
-  ccc2217:     'CCC 2217',
-  acts529:     'Acts 5:29',
-  ccc2539:     'CCC 2539',
-  sir67:       'Sirach 6:7',
-  james15:     'James 1:5',
-  matt1016:    'Matthew 10:16'
+  mark1230: 'Mark 12:30-31',
+  ccc2180: 'CCC 2180-2181',
+  ccc1457: 'CCC 1457',
+  ccc971: 'CCC 956, 971',
+  ccc2217: 'CCC 2217, 2482',
+  ccc2219: 'CCC 2214-2219, 2477',
+  ccc2489: 'CCC 2482, 2489, 2511',
+  ccc1868: 'CCC 1868, 1861',
+  matt1815: 'Matthew 18:15',
+  ccc1806: 'CCC 1806',
+  ccc2187: 'CCC 2185-2187'
 };
 
 /* ===== Orbits, in the Order of Love, with one doable action each ===== */
 const ORBITS = [
-  { id: 'self',    name: 'Self',               action: 'Each night this week, name one thing you did well and one thing to fix tomorrow. Thank God, then go to sleep.' },
   { id: 'god',     name: 'God',                action: 'Give God five quiet minutes each morning this week, phone in another room. Say thanks, then listen.' },
   { id: 'heaven',  name: 'Heavenly family',    action: 'Pray one Eternal Rest for someone who died, every night this week.' },
   { id: 'parents', name: 'Parents and family', action: 'Once a day this week, do one job at home before anyone asks you.' },
   { id: 'friends', name: 'Friends',            action: 'Pick one friend you trust. Ask how they are really doing, then listen with your phone away.' },
+  { id: 'self',    name: 'Self',               action: 'Each night this week, name one thing you did well and one thing to fix tomorrow. Thank God, then go to sleep.' },
   { id: 'work',    name: 'Work',               action: 'Greet every teacher, coach or boss by name this week. Be on time, be polite, and keep private things private.' }
 ];
 
 /* ===== The ten cards. t: excess = too much, neglect = too little, ordered = in orbit. why is 20 words or fewer. ===== */
 const CARDS = [
-  { orbit: 'self', src: 'ps13914',
-    text: 'You are scrolling at night. Everyone online looks happier, richer and better looking than you. You feel small.',
+  { orbit: 'god', src: 'ccc2180',
+    text: 'Your friends planned a beach day for Sunday. They leave at 8 AM and get back at 9 PM. The Masses near you are at 7:30, 10 and 5. Your parents say it is your call.',
     a: [
-      { t: 'excess',  text: 'Post a perfect photo, then keep checking the likes until you feel better.', why: 'Chasing likes feeds vanity. Strangers cannot raise or lower your worth.' },
-      { t: 'neglect', text: 'Decide you are the problem and stop trying. Why bother?', why: 'Treating yourself like a mistake denies that God made you on purpose.' },
-      { t: 'ordered', text: 'Put the phone down. You are seeing their highlight reel, and God made you on purpose.', why: 'Loving yourself rightly needs no audience and no comparison. God already said yes to you.' }
+      { t: 'ordered', text: 'Go to the 7:30 Mass, then get a ride and meet them at the beach late.', why: 'Sunday Mass is a real duty, and a fun day with friends after it is a good thing. You keep both.' },
+      { t: 'neglect', text: 'Go to the beach and watch a livestream Mass that night. God sees you trying.', why: 'A livestream is a good prayer, but it does not count as going to Mass when you are able to go.' },
+      { t: 'excess',  text: 'Skip the trip and tell your friends that going to the beach on a Sunday is a sin.', why: 'Sunday is a day for rest and joy too. Calling a beach day a sin adds a rule the Church does not teach.' }
     ] },
-  { orbit: 'self', src: 'ccc2264',
-    text: 'You bombed a quiz you did not study for. Your friends ask how it went.',
+  { orbit: 'god', src: 'ccc1457',
+    text: 'Last week you did something you know was seriously wrong. Now you are at Mass with your family, and your whole row is getting up for Communion.',
     a: [
-      { t: 'excess',  text: 'Blame the teacher and the test. Nothing was your fault.', why: 'Excuses protect your pride and block growth. Honesty with yourself comes first.' },
-      { t: 'neglect', text: 'Call yourself stupid and decide you are just bad at school.', why: 'Cruelty toward yourself is not humility. It neglects someone God loves.' },
-      { t: 'ordered', text: 'Admit you did not prepare, forgive yourself, and make a real plan for next time.', why: 'Love yourself rightly: honest and kind together. Own the mistake without crushing yourself.' }
+      { t: 'neglect', text: 'Go up anyway. You are really sorry, and staying seated would make everyone ask questions.', why: 'Being sorry matters a lot. But after a mortal sin, the Church asks you to go to Confession before Communion.' },
+      { t: 'ordered', text: 'Stay in the pew, make a spiritual communion, and get to Confession this week.', why: 'After a mortal sin, Confession comes before Communion. Staying seated is not shame. It is the way back. Not sure if it was mortal? Ask a priest.' },
+      { t: 'excess',  text: 'Stop coming to Mass until you feel worthy again.', why: 'None of us earns Communion. Keep coming to Sunday Mass, and go to Confession. Running away is not the answer.' }
     ] },
-  { orbit: 'god', src: 'rev316',
-    text: 'You are at Mass. Your phone is in your pocket and your mind is on lunch.',
+  { orbit: 'heaven', src: 'ccc971',
+    text: 'A friend says, "Catholics worship Mary and the saints instead of God." You are not sure how to answer.',
     a: [
-      { t: 'excess',  text: 'Decide you are holier than everyone here and judge the people who look bored.', why: 'Pride turns prayer into a show. Love of God never needs an audience.' },
-      { t: 'neglect', text: 'Keep coasting. Showing up is enough, and God understands.', why: 'Lukewarm is the danger. Being present without paying attention is a shrug at God.' },
-      { t: 'ordered', text: 'Pull your attention back. Offer one short prayer of thanks, then listen to the readings.', why: 'Small, honest attention is real love. God asks for you, not a performance.' }
-    ] },
-  { orbit: 'god', src: 'john419',
-    text: 'God feels far away lately. You only pray when you need something, like a good grade.',
-    a: [
-      { t: 'excess',  text: 'Pray for hours and skip homework and sleep to earn His attention.', why: 'You cannot earn what He already gives. Neglected duties are not offerings.' },
-      { t: 'neglect', text: 'Save prayer for emergencies. He knows what you need anyway.', why: 'He loved you first. Answering only in trouble treats Him like a help desk.' },
-      { t: 'ordered', text: 'Pick a short daily time to say thanks, say sorry, and listen.', why: 'He loved you first. Daily prayer is simply answering back.' }
-    ] },
-  { orbit: 'heaven', src: 'ccc958',
-    text: 'Your grandfather died last year. You still think about him and wonder if you can do anything for him.',
-    a: [
-      { t: 'excess',  text: 'Worry nonstop about where he is and lose sleep over it.', why: 'Fear and guilt do not help the dead. Hope and prayer do.' },
-      { t: 'neglect', text: 'Nothing can be done now. Dead is dead.', why: 'The Church has always prayed for the dead. Love does not end at the grave.' },
-      { t: 'ordered', text: 'Pray an Eternal Rest for him, and offer a Mass or a small sacrifice.', why: 'They can pray for us too, and our prayers help theirs.' }
-    ] },
-  { orbit: 'parents', src: 'ex2012',
-    text: 'A parent blames you for a mess your sibling made, and will not listen.',
-    a: [
-      { t: 'excess',  text: 'Say sorry, swallow it, and act like it never bothers you. Every time.', why: 'Honor is not hiding the truth. Burying hurt is not the same as respect.' },
-      { t: 'neglect', text: 'Shout that it is unfair, slam the door, and ignore the rule.', why: 'You may be right about the facts, but disrespect still breaks the commandment.' },
-      { t: 'ordered', text: 'Wait until you are calm, tell your side respectfully, and accept their decision.', why: 'Honor can include one honest, calm word. Respect holds even on unfair days.' }
+      { t: 'neglect', text: 'Agree to keep the peace, and quietly stop asking the saints to pray for you.', why: 'Your family in heaven is real. Dropping them to avoid an awkward talk gives up a gift God gave you.' },
+      { t: 'excess',  text: 'Say Mary can answer prayers on her own power, the same way God can.', why: 'Mary is not God. We honor her and ask her prayers, but we worship God alone.' },
+      { t: 'ordered', text: 'Say you ask the saints to pray for you, the way you ask a friend to pray, and you worship God alone.', why: 'Honor is not worship. Asking the saints to pray for us is like asking a friend, only they are closer to God.' }
     ] },
   { orbit: 'parents', src: 'ccc2217',
-    text: 'A parent asks you to tell the school you were sick yesterday, when you were not.',
+    text: 'Your mom calls you in sick so the family can leave early to visit Grandma. She asks you to back up the story if a teacher asks.',
     a: [
-      { t: 'excess',  text: 'Do it. Parents are in charge, so whatever they say goes.', why: 'Their authority comes from God, for your good. An order to lie is clearly wrong.' },
-      { t: 'neglect', text: 'Refuse loudly and say you will tell the principal on them.', why: 'Refuse only what is clearly wrong, and stay respectful. A showdown is not honor.' },
-      { t: 'ordered', text: 'Calmly say you cannot lie, and offer to help another way.', why: 'When an order is clearly wrong, God comes first. Honor your parent in how you say no.' }
+      { t: 'excess',  text: 'Back up the story. It is a small lie, it is for family, and she is your mom.', why: 'Parents deserve obedience in what is good. A lie is never good, even a small one for a good reason.' },
+      { t: 'ordered', text: 'Go on the trip, but ask her kindly if you can just give the real reason, because you do not want to lie. If she still insists, do not say anything false.', why: 'You honor her and keep the truth. Saying no to the lie, gently, is not disrespect.' },
+      { t: 'neglect', text: 'Refuse to go, and tell the teacher your mom made the whole thing up.', why: 'You do not lie, but you also shame your mom in public. Honor her even while saying no.' }
     ] },
-  { orbit: 'friends', src: 'sir67',
-    text: 'A new classmate is very nice, sits with you every day, and soon asks about your family\'s private problems.',
+  { orbit: 'parents', src: 'ccc2219',
+    text: 'Your parents are divorced. Every weekend at your dad\'s place, he complains about your mom and wants you to agree.',
     a: [
-      { t: 'excess',  text: 'Tell everything. You finally found a real friend.', why: 'Friendly is not yet friend. Trust has to be tested over time.' },
-      { t: 'neglect', text: 'Freeze them out and assume everyone is fake.', why: 'Being kind to all is a duty of love. Cold suspicion fails it.' },
-      { t: 'ordered', text: 'Stay kind to them, keep private things private, and test trust slowly.', why: 'Be friendly with all and a friend to few. Trust is earned.' }
+      { t: 'excess',  text: 'Agree with whatever he says so the weekend stays calm.', why: 'Keeping the peace with one parent by tearing down the other is not honor. And agreeing to what you do not believe is not honest.' },
+      { t: 'neglect', text: 'Tell him he is a terrible father and refuse to visit him again.', why: 'Refusing to see him hurts you both, and he is still your father. Honor does not mean agreeing with him or putting up with harm.' },
+      { t: 'ordered', text: 'Tell him calmly that you love them both and will not take sides, then change the subject.', why: 'You honor both parents and stay honest. If it keeps hurting you, or you ever feel unsafe, tell a trusted adult.' }
     ] },
-  { orbit: 'friends', src: 'ccc2539',
-    text: 'You tried out for the team and did not make it. Your close friend did.',
+  { orbit: 'friends', src: 'ccc2489',
+    text: 'Your friend tells you he has been drinking at parties and makes you swear not to tell. His mom, who is close with your mom, asks you straight out if he drinks.',
     a: [
-      { t: 'excess',  text: 'Trash her in the group chat so everyone sees she did not deserve it.', why: 'Envy is sadness at another\'s good. Acting on it wounds you both.' },
-      { t: 'neglect', text: 'Smile, say nothing, and quietly stay away from her for weeks.', why: 'Hidden envy keeps growing. Silent distance starves the friendship.' },
-      { t: 'ordered', text: 'Tell God it hurts, then honestly congratulate her.', why: 'Naming envy to God weakens it. Rejoicing with a friend heals it.' }
+      { t: 'excess',  text: 'Say no, he does not drink. A promise is a promise.', why: 'Loyalty is good, but a lie is still a lie. You can keep a secret without lying.' },
+      { t: 'neglect', text: 'Tell her everything, plus the other stuff you have heard about him.', why: 'Spreading rumors is not love. Tell only what you know, and only to someone who can help.' },
+      { t: 'ordered', text: 'Do not lie. Tell her it is his to tell, push him to talk to her, and tell an adult if he is ever in danger.', why: 'You may keep a confidence, but you may never lie. If you fear for his safety, even from the drinking, tell a trusted adult.' }
     ] },
-  { orbit: 'work', src: 'matt1016',
-    text: 'At your first job, a coworker starts complaining about the manager and wants you to join in.',
+  { orbit: 'friends', src: 'ccc1868',
+    text: 'Someone screenshots a girl\'s private message to her crush and drops it in your group chat. It is honestly funny. Everyone is waiting for your reaction.',
     a: [
-      { t: 'excess',  text: 'Join in and add your own complaints. It helps you fit in.', why: 'Gossip travels and comes back. Wise people guard their words at work.' },
-      { t: 'neglect', text: 'Glare, never speak to him again, and eat lunch alone.', why: 'Coldness is not wisdom. Be polite to everyone, even people you avoid.' },
-      { t: 'ordered', text: 'Stay polite, change the subject, and keep your opinions private at work.', why: 'Wise and innocent at once: kind to all, careful with what you say.' }
+      { t: 'neglect', text: 'Send one laughing emoji. You did not post it, so it is not on you.', why: 'Laughing along helps it spread. When we join in someone else\'s wrong, we can share in it.' },
+      { t: 'ordered', text: 'Do not react, and tell the group, or one friend, that it is her private thing and you are out.', why: 'Stepping out costs a little and protects someone who is not in the chat. If it keeps spreading, tell a trusted adult.' },
+      { t: 'excess',  text: 'Tell the whole chat that everyone in it is a horrible person.', why: 'Name what was wrong, not who is evil. Leave hearts to God.' }
+    ] },
+  { orbit: 'self', src: 'matt1815',
+    text: 'Your friends roast each other all the time. Lately the jokes about your weight really sting, and you laugh along so nobody thinks you are too sensitive.',
+    a: [
+      { t: 'neglect', text: 'Keep laughing. The friendship matters more than your feelings.', why: 'Loving your friends does not mean letting them chip away at you. You matter to God too.' },
+      { t: 'excess',  text: 'Roast back harder, about the thing they are most insecure about.', why: 'Payback just spreads the hurt. Mockery wounds people God loves.' },
+      { t: 'ordered', text: 'Tell one friend privately and calmly that those jokes hurt, and ask them to stop.', why: 'Jesus says to go to your brother alone first. It is honest and kind. If it keeps up, tell a parent or counselor.' }
+    ] },
+  { orbit: 'self', src: 'ccc1806',
+    text: 'It is 11 PM. A friend texts that she is having a really bad night and wants to call. You have a final at 8 AM and you are exhausted.',
+    a: [
+      { t: 'excess',  text: 'Stay on the phone until 3 AM. A real friend never hangs up.', why: 'Make sure she is safe first. But staying up until 3 every time wrecks you and helps nobody long term. That is not prudence.' },
+      { t: 'neglect', text: 'Leave her on read and go to sleep. Your grades come first.', why: 'Your sleep matters, but ignoring a friend in pain is not the answer. Her need is real tonight too.' },
+      { t: 'ordered', text: 'Call for a little while, make sure she is safe, and plan to talk after your test. If she talks about hurting herself, tell an adult now.', why: 'Prudence weighs real care for her and real care for you. If she talks about hurting herself, tell an adult right away, even if she asked you not to. You can also call or text 988.' }
+    ] },
+  { orbit: 'work', src: 'ccc2187',
+    text: 'Your first job, at a boba shop, schedules you every Sunday morning. You are saving for a car, and your parents say it is up to you.',
+    a: [
+      { t: 'neglect', text: 'Take the shifts and skip Mass for now. Work is a good excuse.', why: 'Saving for a car is good, but it is not a serious reason to miss Mass when other Mass times exist.' },
+      { t: 'excess',  text: 'Quit. Catholics are never allowed to work on Sundays.', why: 'Some people have to work Sundays. The Church asks you to keep Mass and some rest, not to quit.' },
+      { t: 'ordered', text: 'Keep the job, go to the Saturday vigil or the Sunday evening Mass, and ask for some Sundays off.', why: 'You keep your duty to God and your job. The vigil Mass counts for Sunday.' }
     ] }
 ];
 
-const LABEL = { ordered: 'In orbit', excess: 'Too much', neglect: 'Too little' };
+const LABEL = { ordered: 'In order', excess: 'Out of order', neglect: 'Out of order' };
 
 /* ===== State (lives only in this page; nothing is stored or sent) ===== */
-let idx = 0, results = [], locked = false, chosenOrbit = null, lastScreen = 'final', stats = [], raf = 0;
+let idx = 0, step = 1, honest = null, results = [], locked = false, chosenOrbit = null, lastScreen = 'final', stats = [], raf = 0;
 const $ = id => document.getElementById(id);
 const orbitIndex = id => ORBITS.findIndex(o => o.id === id);
 const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -446,18 +441,19 @@ function ringSvg(svg, size, activeIdx) {
 /* ===== Intro ===== */
 ringSvg($('introArt'), 150, -1);
 $('introOrbits').innerHTML = ORBITS.map(o => '<li>' + o.name + '</li>').join('');
-$('introSrc').textContent = 'You shall love your neighbor as yourself. ' + SOURCES.mark1231;
+$('introSrc').textContent = 'You shall love the Lord your God with all your heart. You shall love your neighbor as yourself. ' + SOURCES.mark1230;
 $('startBtn').addEventListener('click', () => { idx = 0; results = []; chosenOrbit = null; showCard(); });
 
-/* ===== Cards ===== */
+/* ===== Cards: tap 1 = what you would honestly do (not scored), tap 2 = what keeps God's order (scored) ===== */
 function showCard() {
   const c = CARDS[idx];
-  locked = false;
+  locked = false; step = 1; honest = null;
   $('cardOrbit').textContent = ORBITS[orbitIndex(c.orbit)].name;
   $('cardCount').textContent = (idx + 1) + ' of ' + CARDS.length;
   ringSvg($('miniOrbit'), 52, orbitIndex(c.orbit));
   $('track').innerHTML = CARDS.map((_, i) => '<i class="' + (i < idx ? 'done' : i === idx ? 'now' : '') + '"></i>').join('');
   $('scenario').textContent = c.text;
+  $('askLine').innerHTML = '<b>Tap 1 of 2.</b> Be honest: what would you <b>actually</b> do?';
   const box = $('answers');
   box.className = 'answers';
   box.innerHTML = '';
@@ -465,8 +461,7 @@ function showCard() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'ans t-' + ans.t;
-    b.innerHTML = '<span class="lab"></span><span class="tx"></span>';
-    b.querySelector('.lab').textContent = LABEL[ans.t];
+    b.innerHTML = '<span class="mine" hidden>What I would do</span><span class="lab"></span><span class="tx"></span>';
     b.querySelector('.tx').textContent = ans.text;
     b.addEventListener('click', () => choose(ans, b));
     box.appendChild(b);
@@ -477,16 +472,31 @@ function showCard() {
 
 function choose(ans, btn) {
   if (locked) return;
-  locked = true;
   const c = CARDS[idx];
-  results.push({ orbit: c.orbit, t: ans.t });
-  $('answers').classList.add('locked');
+  if (step === 1) {
+    honest = ans;
+    btn.classList.add('honest');
+    btn.querySelector('.mine').hidden = false;
+    step = 2;
+    $('askLine').innerHTML = '<b>Tap 2 of 2.</b> Now pick the answer that keeps God\'s order and breaks no Church teaching. <b>This one counts for points.</b> It can be the same answer.';
+    $('askLine').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    return;
+  }
+  locked = true;
+  const ok = ans.t === 'ordered';
+  results.push({ orbit: c.orbit, t: honest.t, ok, match: honest === ans });
+  const box = $('answers');
+  box.classList.add('locked');
   btn.classList.add('picked');
-  btn.querySelector('.lab').textContent = 'Your pick: ' + LABEL[ans.t];
+  box.querySelectorAll('.ans').forEach(b => {
+    const isRight = b.classList.contains('t-ordered');
+    b.querySelector('.lab').textContent = isRight ? 'In order' : 'Out of order';
+  });
+  const right = c.a.find(x => x.t === 'ordered');
   const rev = $('reveal');
-  rev.className = 'reveal r-' + ans.t;
-  $('revVerdict').textContent = LABEL[ans.t] + '.';
-  $('revWhy').textContent = ans.why;
+  rev.className = 'reveal ' + (ok ? 'r-ordered' : 'r-excess');
+  $('revVerdict').textContent = ok ? 'In order.' : 'Out of order.';
+  $('revWhy').textContent = ok ? right.why : ans.why + ' In order: ' + right.why;
   $('revSrc').textContent = SOURCES[c.src];
   $('nextBtn').textContent = idx === CARDS.length - 1 ? 'See my galaxy' : 'Next card';
   rev.hidden = false;
@@ -507,7 +517,8 @@ function buildResults() {
     if (ok < r.length) state = ex >= ne ? 'hot' : 'dim';
     return { id: o.id, name: o.name, n: r.length, ok, ex, ne, state, frac: r.length ? ok / r.length : 0 };
   });
-  const score = results.filter(x => x.t === 'ordered').length;
+  const score = results.filter(x => x.ok).length;
+  const matched = results.filter(x => x.match && x.ok).length;
 
   const best = Math.max(...stats.map(s => s.frac)), worst = Math.min(...stats.map(s => s.frac));
   let line;
@@ -517,7 +528,7 @@ function buildResults() {
     const strong = stats.find(s => s.frac === best).name, shaky = stats.find(s => s.frac === worst).name;
     line = 'Your strongest orbit: <span>' + strong + '.</span> Your shakiest: <span>' + shaky + '.</span>';
   }
-  $('readLine').innerHTML = line;
+  $('readLine').innerHTML = line + '<br><small>Your galaxy shows your honest answers. Your honest answer was also the in-order one on ' + matched + ' of ' + results.length + ' cards.</small>';
 
   const word = { gold: 'In orbit', hot: 'Too much', dim: 'Too little' };
   $('legend').innerHTML = stats.map(s =>
@@ -526,7 +537,7 @@ function buildResults() {
   $('galaxy').setAttribute('aria-label', 'Your galaxy. ' + stats.map(s => s.name + ': ' + word[s.state]).join('. ') + '.');
 
   $('leadScore').textContent = score;
-  $('leadMeter').innerHTML = results.map(x => '<i class="' + (x.t === 'ordered' ? 'on' : '') + '"></i>').join('');
+  $('leadMeter').innerHTML = results.map(x => '<i class="' + (x.ok ? 'on' : '') + '"></i>').join('');
 
   /* pick screen */
   $('picks').innerHTML = '';
@@ -639,7 +650,7 @@ function drawGalaxy(t) {
     ctx.restore();
   });
 
-  /* the self star */
+  /* the center light: God, who loves first */
   const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 0.075);
   g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#ffe08a'); g.addColorStop(1, 'rgba(244,194,79,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, s * 0.075 * (1 + 0.05 * Math.sin(t * 2)), 0, 6.2832); ctx.fill();
