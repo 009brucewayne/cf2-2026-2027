@@ -249,6 +249,58 @@
     * { scroll-behavior: auto !important; }
     .btn:active { transform: none; }
   }
+
+  /* ===== Effects (decoration only; transforms and opacity, each under 1.2 s) ===== */
+  #fx2 { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 20; pointer-events: none; }
+  #fx { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+  .strip { position: sticky; top: 0; z-index: 3; background: #02040a; margin-left: -6px; margin-right: -6px; padding-left: 8px; padding-right: 8px; display: flex; justify-content: space-between; align-items: center; padding: 4px 2px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .strip .sun { flex: 0 0 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 10px 2px #f4c24f88; margin-right: 4px; }
+  .slot { position: relative; flex: 0 0 26px; height: 26px; display: block; }
+  .slot .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed var(--pc); opacity: .35; transition: opacity .4s, border-style .4s; }
+  .slot .pl { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 1.5px solid var(--pc); background: transparent; transition: background .4s, box-shadow .4s; }
+  .slot.now .ring { opacity: .8; }
+  .slot.lit .ring { opacity: .9; border-style: solid; }
+  .slot.lit .pl { background: var(--pc); box-shadow: 0 0 8px 1px var(--pc); }
+  .slot.god.lit .pl { box-shadow: 0 0 12px 3px var(--pc); }
+  .slot.land .pl { animation: plLand .9s cubic-bezier(.2,.8,.3,1) both; }
+  .slot.land .ring { animation: ringPulse .9s ease-out both; }
+  .slot.wob .pl { animation: plWob .9s ease-in-out both; }
+  .slot.land.wob .pl { animation: plLand .6s cubic-bezier(.2,.8,.3,1) both, plWob .6s ease-in-out .55s both; }
+  @keyframes plLand { 0% { transform: translateY(26px) scale(.3); opacity: 0; } 60% { transform: translateY(-3px) scale(1.25); opacity: 1; } 100% { transform: none; opacity: 1; } }
+  @keyframes ringPulse { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.35); opacity: 1; } 100% { transform: none; } }
+  @keyframes plWob { 0% { transform: none; } 20% { transform: translate(5px,-4px) rotate(14deg); } 45% { transform: translate(-4px,3px) rotate(-12deg); } 70% { transform: translate(2px,-1px); } 100% { transform: none; } }
+  .spark { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 8px 2px #f4c24faa; animation: sparkOut .85s cubic-bezier(.1,.7,.3,1) forwards; }
+  .spark.s2 { width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #fff; }
+  @keyframes sparkOut { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+  .flash { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 2px solid #f4c24f; animation: flashOut .6s ease-out forwards; }
+  @keyframes flashOut { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(7); opacity: 0; } }
+  .ans.glow { animation: ansGlow 1s ease-out; }
+  .reveal.glow { animation: revGlow 1s ease-out; }
+  @keyframes ansGlow { 0% { box-shadow: 0 0 0 0 #f4c24f00; } 25% { box-shadow: 0 0 22px 4px #f4c24fcc; } 100% { box-shadow: 0 0 0 0 #f4c24f00; } }
+  @keyframes revGlow { 0% { box-shadow: 0 0 0 0 #f4c24f00; } 30% { box-shadow: 0 0 24px 3px #f4c24f99; } 100% { box-shadow: 0 0 0 0 #f4c24f00; } }
+  .comet { position: absolute; left: 0; width: 170px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #f4c24f00, #f4c24f99 60%, #fff); transform-origin: right center; animation: cometGo 1.1s cubic-bezier(.4,.1,.6,1) forwards; }
+  .comet::after { content: ""; position: absolute; right: -4px; top: -4px; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 5px #f4c24f; }
+  @keyframes cometGo { 0% { transform: rotate(22deg) translateX(-200px); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { transform: rotate(22deg) translateX(calc(100vw + 400px)); opacity: 0; } }
+  /* Summary orbit */
+  .sumorbit { position: relative; width: 210px; height: 210px; margin: 0 auto 12px; }
+  .sumorbit .core { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2c2, #f4c24f 55%, #d9a02a); box-shadow: 0 0 26px 8px #f4c24f88; animation: coreIn .8s ease-out both, corePulse 3s ease-in-out .8s infinite; }
+  .sumorbit .rg { position: absolute; left: 50%; top: 50%; border: 1px solid #ffffff1f; border-radius: 50%; transform: translate(-50%,-50%); }
+  .sumorbit .spinner { position: absolute; inset: 0; animation: spin 90s linear infinite; }
+  .sumorbit .po { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .sumorbit .pp { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 9px 1px var(--pc); animation: flyIn 1.05s cubic-bezier(.2,.8,.25,1) both; animation-delay: var(--dl); }
+  .sumorbit .pp.miss { background: transparent; border: 2px solid var(--pc); box-shadow: none; opacity: .75; }
+  @keyframes flyIn { 0% { transform: translate(var(--sx), var(--sy)) scale(.4); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1); } }
+  @keyframes coreIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+  @keyframes corePulse { 0%,100% { box-shadow: 0 0 26px 8px #f4c24f88; } 50% { box-shadow: 0 0 34px 12px #f4c24fbb; } }
+  @media (prefers-reduced-motion: reduce) {
+    .slot.land .pl, .slot.wob .pl, .slot.land.wob .pl { animation: fxFade .5s ease-out both; }
+    .slot.land .ring { animation: fxFade .5s ease-out both; }
+    .ans.glow, .reveal.glow { animation: fxFade .8s ease-out; }
+    .sumorbit .pp { animation: fxFade .6s ease-out both; transform: translate(var(--tx), var(--ty)); }
+    .sumorbit .core { animation: fxFade .6s ease-out both; }
+    .sumorbit .spinner { animation: none; }
+    @keyframes fxFade { 0% { opacity: 0; } 100% { opacity: 1; } }
+  }
 </style>
 </head>
 <body>
@@ -325,6 +377,7 @@
 
 <!-- CARD -->
 <main class="screen" id="s-card" aria-labelledby="cardOrbit">
+  <div class="strip" id="strip" aria-hidden="true"></div>
   <div class="topbar">
     <svg viewBox="0 0 52 52" aria-hidden="true" id="miniOrbit"></svg>
     <div>
@@ -385,6 +438,7 @@
   <div class="kicker">Your honest answers</div>
   <h2 class="big" id="sumTitle" tabindex="-1">Your summary</h2>
   <div class="box">
+    <div class="sumorbit" id="sumOrbit" aria-hidden="true"></div>
     <div class="score" id="sumScore"></div>
     <div class="of">of 10 of your honest answers matched God's order</div>
     <div class="meter" id="sumMeter" aria-hidden="true"></div>
@@ -818,6 +872,104 @@ function startGalaxy() {
   (function loop(now) { drawGalaxy((now - t0) / 1000); raf = requestAnimationFrame(loop); })(t0);
 }
 window.addEventListener('resize', () => { if ($('s-galaxy').classList.contains('on') && reduce) drawGalaxy(0); });
+
+/* ===== Effects layer. Decoration only: it reads state and never changes answers, scores or flow. ===== */
+(function () {
+  const fx = document.createElement('div'); fx.id = 'fx'; fx.setAttribute('aria-hidden', 'true'); document.body.appendChild(fx);
+  const fx2 = document.createElement('div'); fx2.id = 'fx2'; fx2.setAttribute('aria-hidden', 'true'); document.body.appendChild(fx2);
+  const rm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const isOk = i => { const s = saved[i]; return !!(s && s.p !== null && CARDS[i].a[s.p].t === 'ordered'); };
+  const isHonest = i => { const s = saved[i]; return !!(s && s.h !== null && CARDS[i].a[s.h].t === 'ordered'); };
+  const later = (fn, ms) => setTimeout(fn, ms);
+  function addTemp(el, ms, layer) { (layer || fx).appendChild(el); later(() => el.remove(), ms); }
+
+  /* Strip is always rebuilt from the saved answers, so Previous can never double count. */
+  function renderStrip(animIdx, honest) {
+    const st = $('strip'); if (!st) return;
+    let h = '<span class="sun"></span>';
+    CARDS.forEach((c, i) => {
+      const oi = orbitIndex(c.orbit);
+      const lit = isOk(i);
+      let cls = 'slot' + (oi === 0 ? ' god' : '') + (lit ? ' lit' : '') + (i === idx ? ' now' : '');
+      if (i === animIdx) {
+        if (lit) cls += ' land' + (honest ? '' : ' wob');
+        else cls += ' wob';
+      }
+      h += '<span class="' + cls + '" data-i="' + i + '" data-lit="' + (lit ? 1 : 0) + '" style="--pc:' + OCOL[oi] + '"><span class="ring"></span><span class="pl"></span></span>';
+    });
+    st.innerHTML = h;
+  }
+
+  function sparks(btn) {
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width / 2 + window.scrollX, cy = r.top + r.height / 2 + window.scrollY;
+    const f = document.createElement('div'); f.className = 'flash'; f.style.left = cx + 'px'; f.style.top = cy + 'px'; addTemp(f, 700, fx2);
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2 + Math.random() * 0.4, d = 40 + Math.random() * 60;
+      const p = document.createElement('div'); p.className = 'spark' + (k % 3 === 0 ? ' s2' : '');
+      p.style.left = cx + 'px'; p.style.top = cy + 'px';
+      p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      addTemp(p, 950, fx2);
+    }
+  }
+  function comet() {
+    const c = document.createElement('div'); c.className = 'comet';
+    c.style.top = (10 + Math.random() * 25) + 'vh';
+    addTemp(c, 1200);
+  }
+  function buzz() { try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {} }
+
+  /* Wrap the flow functions: effects run after the original has done its work. */
+  const _showCard = showCard;
+  showCard = function () { _showCard(); renderStrip(-1, false); };
+
+  const _choose = choose;
+  choose = function (ai) {
+    const i = idx, before = saved[i] ? saved[i].p : null, wasLocked = locked;
+    _choose(ai);
+    const s = saved[i];
+    if (wasLocked || !s || before !== null || s.p === null) return;
+    const ok = isOk(i), hon = isHonest(i);
+    renderStrip(i, hon);
+    const btn = document.querySelector('#answers .ans[data-ai="' + s.p + '"]');
+    if (ok) {
+      if (btn) { btn.classList.add('glow'); later(() => btn.classList.remove('glow'), 1100); if (!rm()) sparks(btn); }
+      const rv = $('reveal'); rv.classList.add('glow'); later(() => rv.classList.remove('glow'), 1100);
+      buzz();
+    }
+    if (hon && !rm()) comet();
+  };
+
+  /* Summary: count up, planets fly into orbit around a gold center. Rebuilt every time it is shown. */
+  let cntRaf = 0;
+  function summaryFx() {
+    cancelAnimationFrame(cntRaf);
+    const box = $('sumOrbit'), target = results.filter(x => x.good).length;
+    const radii = [34, 50, 66, 82, 96];
+    let h = radii.map(r => '<span class="rg" style="width:' + r * 2 + 'px;height:' + r * 2 + 'px"></span>').join('');
+    h += '<div class="spinner">';
+    results.forEach((r, i) => {
+      const ring = i % radii.length, rad = radii[ring];
+      const ang = (i / results.length) * Math.PI * 2 + ring * 0.7;
+      const tx = Math.cos(ang) * rad, ty = Math.sin(ang) * rad;
+      const sa = ang + 1.2, sd = 230;
+      h += '<span class="po"><span class="pp' + (r.good ? '' : ' miss') + '" data-i="' + i + '" style="--pc:' + OCOL[orbitIndex(r.orbit)] + ';--tx:' + tx.toFixed(1) + 'px;--ty:' + ty.toFixed(1) + 'px;--sx:' + (Math.cos(sa) * sd).toFixed(0) + 'px;--sy:' + (Math.sin(sa) * sd).toFixed(0) + 'px;--dl:' + (i * 0.02).toFixed(2) + 's"></span></span>';
+    });
+    h += '</div><span class="core"></span>';
+    box.innerHTML = h;
+    const el = $('sumScore');
+    if (rm() || target === 0) { el.textContent = target; return; }
+    el.textContent = '0';
+    const t0 = performance.now(), dur = 1000;
+    (function tick(now) {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * e);
+      if (p < 1) cntRaf = requestAnimationFrame(tick); else el.textContent = target;
+    })(t0);
+  }
+  const _show = show;
+  show = function (id) { _show(id); if (id === 's-summary' && results.length) summaryFx(); };
+})();
 </script>
 </body>
 </html>
