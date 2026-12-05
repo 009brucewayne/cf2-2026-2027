@@ -198,15 +198,29 @@
   .final .week { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 0 0 22px; text-align: left; font-size: 16px; }
   .final .week b { color: var(--sun); display: block; font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 4px; }
 
-  /* Leader */
-  #s-leader { text-align: center; }
-  #s-leader .box { border: 1px solid var(--sun); border-radius: 8px; padding: 26px 14px 22px; margin: 16px 0 18px; background: var(--panel); }
-  #s-leader .score { font-size: clamp(96px, 32vw, 150px); font-weight: 650; line-height: 1; color: var(--sun); }
-  #s-leader .of { font-size: 22px; font-weight: 700; margin-top: 4px; }
-  #s-leader .meter { display: flex; gap: 5px; justify-content: center; margin: 16px 0 6px; }
-  #s-leader .meter i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--dim); }
-  #s-leader .meter i.on { background: var(--sun); border-color: var(--sun); }
-  #s-leader .who { font-size: 20px; line-height: 1.4; margin-bottom: 18px; }
+  /* Summary */
+  #s-summary { text-align: center; }
+  #s-summary .box { border: 1px solid var(--sun); border-radius: 8px; padding: 22px 14px 20px; margin: 14px 0 16px; background: var(--panel); }
+  #s-summary .score { font-size: clamp(96px, 32vw, 150px); font-weight: 650; line-height: 1; color: var(--sun); }
+  #s-summary .of { font-size: 20px; font-weight: 700; margin-top: 6px; line-height: 1.3; }
+  #s-summary .meter { display: flex; gap: 5px; justify-content: center; margin: 16px 0 2px; }
+  #s-summary .meter i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--dim); }
+  #s-summary .meter i.on { background: var(--sun); border-color: var(--sun); }
+  #s-summary .insight { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  #s-summary .insight h3 { font-size: 22px; margin-bottom: 8px; color: var(--sun); }
+  #s-summary .insight p { font-size: 17px; line-height: 1.5; color: var(--text); }
+  #s-summary .insight p + p { margin-top: 10px; }
+  #s-summary h3.sub { text-align: left; font-size: 20px; margin: 4px 0 10px; }
+  .recap { list-style: none; display: grid; gap: 8px; margin-bottom: 18px; text-align: left; }
+  .recap li { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--oc, var(--line-2)); border-radius: 4px; padding: 10px 12px; font-size: 15px; line-height: 1.4; color: var(--muted); }
+  .recap .rh { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 6px; color: var(--text); font-size: 16px; font-weight: 700; }
+  .recap .rs { font-size: 14px; white-space: nowrap; }
+  .recap .rs.yes { color: var(--sun); }
+  .recap .rs.no { color: var(--muted); }
+  .recap b { color: var(--text); font-weight: 700; }
+  .recap .ln + .ln { margin-top: 4px; }
+  #backBtn { margin-top: 14px; }
+  #backBtn[hidden] { display: none; }
 
   @media (max-width: 359px) {
     body { font-size: 16px; }
@@ -297,7 +311,7 @@
   </section>
   <section class="panel">
     <h2>How it works</h2>
-    <p>Ten real moments where two loves pull against each other. Every card gets two taps. First, what you would honestly do. Nobody sees it and it is not scored. Second, the answer that keeps God's order and breaks no Church teaching. That one counts for team points. About 8 minutes, then you talk it over in your group.</p>
+    <p>Ten real moments where two loves pull against each other. Every card gets two taps. First, what you would honestly do. Nobody sees it. Second, the answer that keeps God's order and breaks no Church teaching. It can be the same answer. At the end you see how your honest answers lined up. This is just an activity, not a test. About 8 minutes, then you talk it over in your group.</p>
     <div class="key" style="margin-top:14px">
       <div><span class="dot gold"></span><span><b>In orbit</b> Love in the right order.</span></div>
       <div><span class="dot hot"></span><span><b>Too much</b> Overdone, off balance.</span></div>
@@ -329,6 +343,7 @@
     <span class="src" id="revSrc"></span>
     <button class="btn btn-gold" id="nextBtn" type="button">Next card</button>
   </section>
+  <button class="btn btn-ghost" id="backBtn" type="button" hidden>Previous card</button>
 </main>
 
 <!-- GALAXY -->
@@ -360,22 +375,25 @@
     <div class="kicker">Orbit Check complete</div>
     <h2 class="line" id="finalLine" tabindex="-1">Love in the right order. <span>It starts inside.</span></h2>
     <div class="week" id="weekNote"></div>
-    <button class="btn btn-gold" id="toLeader" type="button">Show your leader</button>
+    <button class="btn btn-ghost" id="toSummary" type="button">See my summary</button>
     <button class="btn btn-ghost" id="restartBtn" type="button">Start over</button>
   </div>
 </main>
 
-<!-- LEADER -->
-<main class="screen" id="s-leader" aria-labelledby="leadTitle">
-  <div class="kicker">For the team leader</div>
-  <h2 class="big" id="leadTitle" tabindex="-1">Orbit Check score</h2>
+<!-- SUMMARY -->
+<main class="screen" id="s-summary" aria-labelledby="sumTitle">
+  <div class="kicker">Your honest answers</div>
+  <h2 class="big" id="sumTitle" tabindex="-1">Your summary</h2>
   <div class="box">
-    <div class="score" id="leadScore"></div>
-    <div class="of">in-order answers out of 10</div>
-    <div class="meter" id="leadMeter" aria-hidden="true"></div>
+    <div class="score" id="sumScore"></div>
+    <div class="of">of 10 of your honest answers matched God's order</div>
+    <div class="meter" id="sumMeter" aria-hidden="true"></div>
   </div>
-  <p class="who">Leader: check the number and award team points. Boys vs. girls.</p>
-  <button class="btn btn-ghost" id="leadBack" type="button">Back</button>
+  <section class="insight" id="sumInsight"></section>
+  <h3 class="sub">Card by card</h3>
+  <ul class="recap" id="recap"></ul>
+  <button class="btn btn-gold" id="sumGalaxy" type="button">See my galaxy</button>
+  <button class="btn btn-ghost" id="sumLook" type="button">Look back at my cards</button>
 </main>
 
 <script>
@@ -484,7 +502,7 @@ const OCOL = ['#f4c24f', '#cfd6de', '#4f9fe6', '#2cb3a5', '#ecdca2', '#d09a68'];
 const LABEL = { ordered: 'In order', excess: 'Out of order', neglect: 'Out of order' };
 
 /* ===== State (lives only in this page; nothing is stored or sent) ===== */
-let idx = 0, step = 1, honest = null, results = [], locked = false, chosenOrbit = null, lastScreen = 'final', stats = [], raf = 0;
+let idx = 0, step = 1, saved = [], results = [], locked = false, chosenOrbit = null, lastScreen = 'final', stats = [], raf = 0;
 const $ = id => document.getElementById(id);
 const orbitIndex = id => ORBITS.findIndex(o => o.id === id);
 const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -521,12 +539,27 @@ function ringSvg(svg, size, activeIdx) {
 ringSvg($('introArt'), 150, -1);
 $('introOrbits').innerHTML = ORBITS.map(o => '<li>' + o.name + '</li>').join('');
 $('introSrc').textContent = 'You shall love the Lord your God with all your heart. You shall love your neighbor as yourself. ' + SOURCES.mark1230;
-$('startBtn').addEventListener('click', () => { idx = 0; results = []; chosenOrbit = null; showCard(); });
+$('startBtn').addEventListener('click', () => { idx = 0; saved = []; results = []; chosenOrbit = null; showCard(); });
 
-/* ===== Cards: tap 1 = what you would honestly do (not scored), tap 2 = what keeps God's order (scored) ===== */
+/* ===== Cards: tap 1 = what you would honestly do, tap 2 = what keeps God's order. Answers stay in memory so Back can show them. ===== */
+const TAP2 = '<b>Tap 2 of 2.</b> Now pick the answer that keeps God\'s order and breaks no Church teaching. It can be the same answer.';
+
+function markAnswers(s) {
+  document.querySelectorAll('#answers .ans').forEach(b => {
+    const ai = +b.dataset.ai, isH = ai === s.h, isP = ai === s.p;
+    b.classList.toggle('honest', isH);
+    b.classList.toggle('picked', isP);
+    const m = b.querySelector('.mine');
+    m.hidden = !(isH || isP);
+    m.textContent = isH && isP ? "What I would do, and my God's-order pick" : isH ? 'What I would do' : "My God's-order pick";
+  });
+}
+
 function showCard() {
   const c = CARDS[idx];
-  locked = false; step = 1; honest = null;
+  let s = saved[idx];
+  if (!s) { s = saved[idx] = { order: shuffle(c.a.map((_, i) => i)), h: null, p: null }; }
+  locked = false; step = s.h === null ? 1 : 2;
   $('cardOrbit').textContent = ORBITS[orbitIndex(c.orbit)].name;
   $('cardCount').textContent = (idx + 1) + ' of ' + CARDS.length;
   ringSvg($('miniOrbit'), 52, orbitIndex(c.orbit));
@@ -537,40 +570,34 @@ function showCard() {
   const box = $('answers');
   box.className = 'answers';
   box.innerHTML = '';
-  shuffle(c.a).forEach(ans => {
+  s.order.forEach(ai => {
+    const ans = c.a[ai];
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'ans t-' + ans.t;
-    b.innerHTML = '<span class="mine" hidden>What I would do</span><span class="lab"></span><span class="tx"></span>';
+    b.dataset.ai = ai;
+    b.innerHTML = '<span class="mine" hidden></span><span class="lab"></span><span class="tx"></span>';
     b.querySelector('.tx').textContent = ans.text;
-    b.addEventListener('click', () => choose(ans, b));
+    b.addEventListener('click', () => choose(ai));
     box.appendChild(b);
   });
   $('reveal').hidden = true;
+  $('backBtn').hidden = idx === 0;
+  if (s.h !== null) { markAnswers(s); $('askLine').innerHTML = TAP2; }
+  if (s.p !== null) lockCard(s, false);
   show('s-card');
 }
 
-function choose(ans, btn) {
-  if (locked) return;
+/* Shows the result of tap 2. When coming back to a finished card, the answers stay locked (read only). */
+function lockCard(s, scroll) {
   const c = CARDS[idx];
-  if (step === 1) {
-    honest = ans;
-    btn.classList.add('honest');
-    btn.querySelector('.mine').hidden = false;
-    step = 2;
-    $('askLine').innerHTML = '<b>Tap 2 of 2.</b> Now pick the answer that keeps God\'s order and breaks no Church teaching. <b>This one counts for points.</b> It can be the same answer.';
-    $('askLine').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-    return;
-  }
   locked = true;
-  const ok = ans.t === 'ordered';
-  results.push({ orbit: c.orbit, t: honest.t, ok, match: honest === ans });
+  const ans = c.a[s.p], ok = ans.t === 'ordered';
+  markAnswers(s);
   const box = $('answers');
   box.classList.add('locked');
-  btn.classList.add('picked');
   box.querySelectorAll('.ans').forEach(b => {
-    const isRight = b.classList.contains('t-ordered');
-    b.querySelector('.lab').textContent = isRight ? 'In order' : 'Out of order';
+    b.querySelector('.lab').textContent = b.classList.contains('t-ordered') ? 'In order' : 'Out of order';
   });
   const right = c.a.find(x => x.t === 'ordered');
   const rev = $('reveal');
@@ -578,16 +605,44 @@ function choose(ans, btn) {
   $('revVerdict').textContent = ok ? 'In order.' : 'Out of order.';
   $('revWhy').textContent = ok ? right.why : ans.why + ' In order: ' + right.why;
   $('revSrc').textContent = SOURCES[c.src];
-  $('nextBtn').textContent = idx === CARDS.length - 1 ? 'See my galaxy' : 'Next card';
+  $('nextBtn').textContent = idx === CARDS.length - 1 ? 'See my summary' : 'Next card';
   rev.hidden = false;
-  rev.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' });
+  $('askLine').innerHTML = 'Your two answers are marked below. They are locked, so this is just a look back.';
+  if (scroll) rev.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' });
+}
+
+function choose(ai) {
+  if (locked) return;
+  const s = saved[idx];
+  if (s.h === null) {
+    s.h = ai;
+    step = 2;
+    markAnswers(s);
+    $('askLine').innerHTML = TAP2;
+    $('askLine').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    return;
+  }
+  s.p = ai;
+  lockCard(s, true);
 }
 $('nextBtn').addEventListener('click', () => {
-  if (idx < CARDS.length - 1) { idx++; showCard(); } else { buildResults(); show('s-galaxy'); }
+  if (idx < CARDS.length - 1) { idx++; showCard(); } else { buildResults(); show('s-summary'); }
 });
+$('backBtn').addEventListener('click', () => { if (idx > 0) { idx--; showCard(); } });
 
 /* ===== Results ===== */
+function insightFor(n) {
+  if (n >= 9) return ['You know the order well.', 'When it counts, your honest pick is usually the one that keeps God first. That is not luck. It is a habit of the heart. The hard part is living it when friends are watching, so pick one small thing this week and do it. Keep God first, love yourself the right way, and love the people around you from there.'];
+  if (n >= 7) return ['A strong start.', 'Most of your honest answers lined up with God\'s order. Look at the cards you missed. Those are the places where real life pulls hard, and that is normal for everyone. Put God first, take care of yourself the right way, and the way you love other people gets clearer.'];
+  if (n >= 4) return ['About half and half.', 'That is an honest result, and honesty is where growth starts. Nobody lives the order of love perfectly. Look at the cards you missed and ask what you were protecting: what your friends think, your comfort, your time? God first, then a right love of yourself, then the people around you. Pick one card to work on this week.'];
+  return ['Thank you for being honest.', 'Most of your honest answers were not where God\'s order would put you. That does not mean you are far from God. He loves you first, and he can work with an honest heart. The Church does not teach these things to shame you. She teaches them because she wants you to love well. Start with God, ask for help, and talk with a leader, a parent or a priest about any card that stuck with you.'];
+}
+
 function buildResults() {
+  results = CARDS.map((c, i) => {
+    const s = saved[i], h = c.a[s.h], p = c.a[s.p], right = c.a.find(x => x.t === 'ordered');
+    return { orbit: c.orbit, t: h.t, ok: p.t === 'ordered', hText: h.text, rText: right.text, good: h.t === 'ordered' };
+  });
   stats = ORBITS.map(o => {
     const r = results.filter(x => x.orbit === o.id);
     const ok = r.filter(x => x.t === 'ordered').length;
@@ -597,8 +652,7 @@ function buildResults() {
     if (ok < r.length) state = ex >= ne ? 'hot' : 'dim';
     return { id: o.id, name: o.name, n: r.length, ok, ex, ne, state, frac: r.length ? ok / r.length : 0 };
   });
-  const score = results.filter(x => x.ok).length;
-  const matched = results.filter(x => x.match && x.ok).length;
+  const score = results.filter(x => x.good).length;
 
   const best = Math.max(...stats.map(s => s.frac)), worst = Math.min(...stats.map(s => s.frac));
   let line;
@@ -608,7 +662,7 @@ function buildResults() {
     const strong = stats.find(s => s.frac === best).name, shaky = stats.find(s => s.frac === worst).name;
     line = 'Your strongest orbit: <span>' + strong + '.</span> Your shakiest: <span>' + shaky + '.</span>';
   }
-  $('readLine').innerHTML = line + '<br><small>Your galaxy shows your honest answers. Your honest answer was also the in-order one on ' + matched + ' of ' + results.length + ' cards.</small>';
+  $('readLine').innerHTML = line + '<br><small>Your galaxy shows your honest answers.</small>';
 
   const word = { gold: 'In orbit', hot: 'Too much', dim: 'Too little' };
   $('legend').innerHTML = stats.map(s =>
@@ -616,8 +670,26 @@ function buildResults() {
   ).join('');
   $('galaxy').setAttribute('aria-label', 'Your galaxy. ' + stats.map(s => s.name + ': ' + word[s.state]).join('. ') + '.');
 
-  $('leadScore').textContent = score;
-  $('leadMeter').innerHTML = results.map(x => '<i class="' + (x.ok ? 'on' : '') + '"></i>').join('');
+  $('sumScore').textContent = score;
+  $('sumMeter').innerHTML = results.map(x => '<i class="' + (x.good ? 'on' : '') + '"></i>').join('');
+  const ins = insightFor(score);
+  $('sumInsight').innerHTML = '<h3></h3><p></p><p></p>';
+  $('sumInsight').querySelector('h3').textContent = ins[0];
+  $('sumInsight').querySelectorAll('p')[0].textContent = ins[1];
+  $('sumInsight').querySelectorAll('p')[1].textContent = 'Everything here is only for you. It stays on your phone.';
+  $('recap').innerHTML = '';
+  results.forEach((r, i) => {
+    const li = document.createElement('li');
+    li.style.setProperty('--oc', OCOL[orbitIndex(r.orbit)]);
+    li.innerHTML = '<div class="rh"><span></span><span class="rs"></span></div><div class="ln"><b>My honest pick:</b> <span class="h"></span></div><div class="ln"><b>God\'s order:</b> <span class="r"></span></div>';
+    li.querySelector('.rh span').textContent = (i + 1) + '. ' + ORBITS[orbitIndex(r.orbit)].name;
+    const st = li.querySelector('.rs');
+    st.textContent = r.good ? 'Match' : 'Not this time';
+    st.className = 'rs ' + (r.good ? 'yes' : 'no');
+    li.querySelector('.h').textContent = r.hText;
+    li.querySelector('.r').textContent = r.good ? 'Same as my honest pick.' : r.rText;
+    $('recap').appendChild(li);
+  });
 
   /* pick screen */
   $('picks').innerHTML = '';
@@ -649,10 +721,11 @@ $('toFinal').addEventListener('click', () => {
   lastScreen = 's-final';
   show('s-final');
 });
-$('toLeader').addEventListener('click', () => show('s-leader'));
-$('leadBack').addEventListener('click', () => show('s-final'));
+$('toSummary').addEventListener('click', () => show('s-summary'));
+$('sumGalaxy').addEventListener('click', () => show('s-galaxy'));
+$('sumLook').addEventListener('click', () => { idx = CARDS.length - 1; showCard(); });
 $('restartBtn').addEventListener('click', () => {
-  idx = 0; results = []; chosenOrbit = null; stats = [];
+  idx = 0; saved = []; results = []; chosenOrbit = null; stats = [];
   show('s-intro');
 });
 
