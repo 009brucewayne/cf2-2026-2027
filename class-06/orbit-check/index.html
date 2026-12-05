@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02040a">
+<meta name="format-detection" content="telephone=no">
+<title>Orbit Check</title>
+<style>
+  /* Palette: a black universe. Accent colors are the real colors of celestial bodies and carry meaning.
+     Sun gold = God at the center and "in order". Each orbit has its own planet color. Mars rust = "out of order". */
+  :root {
+    --space: #02040a;
+    --panel: #080b11;
+    --card: #0d1118;
+    --line: #1f2733;
+    --line-2: #2c3644;
+    --text: #f3f6fa;
+    --muted: #a8b3c0;
+    --dim: #7d8a99;
+    --sun: #f4c24f;
+    --sun-deep: #d9a02a;
+    --mars: #e0694a;
+    --o-god: #f4c24f;      /* Sun */
+    --o-heaven: #cfd6de;   /* Moon silver */
+    --o-parents: #4f9fe6;  /* Earth blue */
+    --o-friends: #2cb3a5;  /* Neptune teal */
+    --o-self: #ecdca2;     /* Saturn pale gold */
+    --o-work: #d09a68;     /* Jupiter tan */
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--space); }
+  body {
+    font-family: var(--sans);
+    color: var(--text);
+    background-color: var(--space);
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 8%, #ffffffcc 50%, transparent 52%),
+      radial-gradient(1px 1px at 78% 14%, #ffffffaa 50%, transparent 52%),
+      radial-gradient(1.4px 1.4px at 44% 31%, #cfe0ffcc 50%, transparent 52%),
+      radial-gradient(1px 1px at 90% 47%, #ffffff99 50%, transparent 52%),
+      radial-gradient(1px 1px at 8% 62%, #ffffffaa 50%, transparent 52%),
+      radial-gradient(1.4px 1.4px at 63% 71%, #cfe0ffcc 50%, transparent 52%),
+      radial-gradient(1px 1px at 30% 88%, #ffffff99 50%, transparent 52%),
+      radial-gradient(1px 1px at 85% 93%, #ffffffaa 50%, transparent 52%);
+    background-attachment: fixed;
+    line-height: 1.5;
+    font-size: 17px;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .screen {
+    display: none;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));
+  }
+  .screen.on { display: block; }
+  h1, h2, h3 { font-family: var(--sans); font-weight: 650; line-height: 1.1; letter-spacing: -0.01em; }
+  h1:focus, h2:focus { outline: none; }
+  .kicker { font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--sun); }
+  p { margin: 0; }
+
+  /* Buttons: modest corners, big targets */
+  .btn {
+    display: block; width: 100%;
+    min-height: 58px;
+    padding: 14px 18px;
+    border: 0; border-radius: 6px;
+    font-family: var(--sans); font-size: 18px; font-weight: 700;
+    cursor: pointer; text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn-gold { background: var(--sun); color: #130d02; }
+  .btn-gold:active { background: var(--sun-deep); transform: translateY(1px); }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line-2); }
+  .btn-ghost:active { background: var(--card); }
+  .btn + .btn { margin-top: 12px; }
+  .btn:focus-visible, .ans:focus-visible, .pick:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  /* Intro */
+  .hero { text-align: center; padding-top: 14px; }
+  .hero svg { width: 150px; height: 150px; display: block; margin: 0 auto 6px; }
+  .hero h1 { font-size: clamp(48px, 15vw, 66px); margin: 8px 0 12px; color: var(--text); }
+  .lead { font-size: 19px; line-height: 1.45; color: var(--text); margin-bottom: 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 18px; text-align: left; }
+  .panel h2 { font-size: 22px; margin-bottom: 8px; }
+  .panel p { color: var(--muted); font-size: 16px; }
+  .orbit-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
+  .orbit-list li { border: 1px solid var(--line); border-left: 3px solid var(--oc, var(--line-2)); border-radius: 4px; padding: 6px 10px; font-size: 15px; font-weight: 600; color: var(--text); background: var(--card); }
+  .orbit-list li:nth-child(1), .legend li:nth-child(1), .picks .pick:nth-child(1) { --oc: var(--o-god); }
+  .orbit-list li:nth-child(2), .legend li:nth-child(2), .picks .pick:nth-child(2) { --oc: var(--o-heaven); }
+  .orbit-list li:nth-child(3), .legend li:nth-child(3), .picks .pick:nth-child(3) { --oc: var(--o-parents); }
+  .orbit-list li:nth-child(4), .legend li:nth-child(4), .picks .pick:nth-child(4) { --oc: var(--o-friends); }
+  .orbit-list li:nth-child(5), .legend li:nth-child(5), .picks .pick:nth-child(5) { --oc: var(--o-self); }
+  .orbit-list li:nth-child(6), .legend li:nth-child(6), .picks .pick:nth-child(6) { --oc: var(--o-work); }
+  .key { display: grid; gap: 10px; margin-top: 4px; }
+  .key div { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; color: var(--muted); }
+  .key b { color: var(--text); display: block; }
+  .key .dot { flex: 0 0 14px; height: 14px; margin-top: 5px; border-radius: 50%; }
+  .dot.gold { background: var(--sun); }
+  .dot.hot { background: var(--mars); }
+  .dot.dim { border: 2px dashed var(--dim); }
+  .tiny { font-size: 14px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+  /* Quiz */
+  .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .topbar svg { flex: 0 0 52px; width: 52px; height: 52px; }
+  .topbar .t1 { font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+  .topbar .t2 { font-size: 24px; font-weight: 650; line-height: 1.1; color: var(--oc, var(--text)); }
+  .topbar .count { margin-left: auto; font-size: 15px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .track { display: flex; gap: 4px; margin-bottom: 18px; }
+  .track i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); }
+  .track i.done { background: var(--sun); }
+  .track i.now { background: #fff; }
+  .scenario { font-size: 21px; line-height: 1.4; font-weight: 600; margin-bottom: 8px; }
+  .ask { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+  .answers { display: grid; gap: 10px; }
+  .ans {
+    display: block; width: 100%; text-align: left;
+    min-height: 64px; padding: 14px 16px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--line-2); border-radius: 6px;
+    font-family: var(--sans); font-size: 17px; line-height: 1.4; font-weight: 500;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ans:active { background: #151b25; }
+  .ans .lab { display: none; font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 4px; }
+  .answers.locked .ans { cursor: default; opacity: .7; }
+  .answers.locked .ans .lab { display: block; }
+  .ans .mine { display: block; font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 4px; color: var(--text); }
+  .ans .mine[hidden] { display: none; }
+  .ans.honest { border-color: #fff; box-shadow: inset 0 0 0 1px #fff; }
+  .ask b { color: var(--sun); }
+  .answers.locked .ans.t-ordered { border-color: var(--sun); background: #14110a; opacity: 1; }
+  .answers.locked .ans.t-ordered .lab { color: var(--sun); }
+  .answers.locked .ans.t-excess .lab { color: var(--mars); }
+  .answers.locked .ans.t-neglect .lab { color: var(--muted); }
+  .answers.locked .ans.t-excess { border-style: solid; }
+  .answers.locked .ans.t-neglect { border-style: dashed; }
+  .answers.locked .ans.picked { opacity: 1; box-shadow: 0 0 0 2px #ffffff40; }
+  .answers.locked .ans.t-excess.picked { border-color: var(--mars); background: #170c08; }
+  .answers.locked .ans.t-neglect.picked { border-color: var(--dim); background: #10151c; }
+  .reveal { margin-top: 16px; padding: 16px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line-2); }
+  .reveal[hidden] { display: none; }
+  .reveal.r-ordered { border-color: var(--sun); }
+  .reveal.r-excess { border-color: var(--mars); }
+  .reveal.r-neglect { border-color: var(--dim); border-style: dashed; }
+  .reveal h3 { font-size: 30px; margin-bottom: 6px; }
+  .reveal.r-ordered h3 { color: var(--sun); }
+  .reveal.r-excess h3 { color: var(--mars); }
+  .reveal.r-neglect h3 { color: var(--muted); }
+  .reveal .why { font-size: 18px; line-height: 1.45; margin-bottom: 10px; }
+  .reveal .src { display: inline-block; font-size: 14px; font-weight: 700; color: var(--muted); border: 1px solid var(--line-2); border-radius: 4px; padding: 4px 9px; margin-bottom: 14px; }
+
+  /* Galaxy */
+  .screen h2.big { font-size: 34px; margin: 6px 0 10px; }
+  .galaxy-wrap { width: 100%; max-width: 440px; margin: 4px auto 6px; }
+  canvas#galaxy { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .read { font-size: 22px; font-weight: 600; line-height: 1.25; text-align: center; margin: 4px 0 14px; }
+  .read span { color: var(--sun); }
+  .read small { font-size: 15px; font-weight: 400; color: var(--muted); }
+  .legend { list-style: none; display: grid; gap: 8px; margin-bottom: 18px; }
+  .legend li { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--oc, var(--line-2)); border-radius: 4px; padding: 10px 12px; font-size: 16px; }
+  .legend .sw { flex: 0 0 16px; height: 16px; border-radius: 50%; background: var(--oc, var(--dim)); }
+  .legend .nm { font-weight: 700; flex: 1; min-width: 0; }
+  .legend .st { font-size: 14px; font-weight: 700; text-align: right; white-space: nowrap; }
+  .st.gold { color: var(--sun); } .st.hot { color: var(--mars); } .st.dim { color: var(--muted); }
+  .sw.gold { }
+  .sw.hot { box-shadow: 0 0 0 2px var(--space), 0 0 0 3px var(--mars); }
+  .sw.dim { background: transparent; border: 2px dashed var(--oc, var(--dim)); }
+
+  /* Pick */
+  .picks { display: grid; gap: 10px; margin: 14px 0; }
+  .pick {
+    display: block; width: 100%; text-align: left; min-height: 58px; padding: 12px 16px;
+    background: var(--card); color: var(--text); border: 1px solid var(--line-2); border-left: 3px solid var(--oc, var(--line-2)); border-radius: 6px;
+    font-family: var(--sans); font-size: 18px; font-weight: 600; cursor: pointer; touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pick small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .pick.sel { border-color: var(--oc, var(--sun)); background: #121820; box-shadow: inset 0 0 0 1px var(--oc, var(--sun)); }
+  .action { background: var(--panel); border: 1px solid var(--sun); border-radius: 8px; padding: 16px; margin: 6px 0 16px; }
+  .action[hidden] { display: none; }
+  .action .kicker { margin-bottom: 6px; }
+  .action p { font-size: 22px; line-height: 1.35; font-weight: 600; }
+
+  /* Final */
+  .final { text-align: center; padding-top: 24px; }
+  .final .line { font-size: clamp(38px, 12vw, 54px); line-height: 1.08; margin: 14px 0 22px; color: var(--text); }
+  .final .line span { display: block; color: var(--sun); }
+  .final .score-note { font-size: 17px; color: var(--muted); margin-bottom: 22px; }
+  .final .week { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 0 0 22px; text-align: left; font-size: 16px; }
+  .final .week b { color: var(--sun); display: block; font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 4px; }
+
+  /* Leader */
+  #s-leader { text-align: center; }
+  #s-leader .box { border: 1px solid var(--sun); border-radius: 8px; padding: 26px 14px 22px; margin: 16px 0 18px; background: var(--panel); }
+  #s-leader .score { font-size: clamp(96px, 32vw, 150px); font-weight: 650; line-height: 1; color: var(--sun); }
+  #s-leader .of { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  #s-leader .meter { display: flex; gap: 5px; justify-content: center; margin: 16px 0 6px; }
+  #s-leader .meter i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--dim); }
+  #s-leader .meter i.on { background: var(--sun); border-color: var(--sun); }
+  #s-leader .who { font-size: 20px; line-height: 1.4; margin-bottom: 18px; }
+
+  @media (max-width: 359px) {
+    body { font-size: 16px; }
+    .scenario { font-size: 19px; }
+    .ans { font-size: 16px; }
+  }
+
+  /* Sky: night-sky galaxy blended with a rose window, Sacred Heart and crown of stars. Decoration only. */
+  .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse 90% 60% at 50% 30%, #0000 0%, #02040acc 100%); }
+  .sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sky .spin { transform-box: view-box; transform-origin: 0 0; animation: spin 240s linear infinite; }
+  .sky .spin2 { animation: spin 360s linear infinite reverse; }
+  .sky .beat { animation: beat 6s ease-in-out infinite; transform-origin: 0 0; }
+  .sky .tw { animation: tw 7s ease-in-out infinite; }
+  .sky .tw2 { animation: tw 5s ease-in-out -2s infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes beat { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+  @keyframes tw { 0%,100% { opacity: .35; } 50% { opacity: .95; } }
+  .sky .rose { opacity: .32; }
+  .sky .crown { opacity: 0; }
+  body:has(#s-intro.on) .sky .rose { opacity: .6; }
+  body:has(#s-intro.on) .sky .crown { opacity: .6; }
+  .screen { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .sky * { animation: none !important; }
+    * { scroll-behavior: auto !important; }
+    .btn:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" focusable="false">
+<defs>
+<radialGradient id="nb1"><stop offset="0" stop-color="#14585f" stop-opacity=".32"/><stop offset="1" stop-color="#14585f" stop-opacity="0"/></radialGradient>
+<radialGradient id="nb2"><stop offset="0" stop-color="#1f5a8a" stop-opacity=".3"/><stop offset="1" stop-color="#1f5a8a" stop-opacity="0"/></radialGradient>
+<radialGradient id="nb3"><stop offset="0" stop-color="#7a3a22" stop-opacity=".22"/><stop offset="1" stop-color="#7a3a22" stop-opacity="0"/></radialGradient>
+<radialGradient id="love"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".85"/><stop offset=".25" stop-color="#f4c24f" stop-opacity=".4"/><stop offset="1" stop-color="#f4c24f" stop-opacity="0"/></radialGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7fc0"/><stop offset=".5" stop-color="#1f9e94"/><stop offset="1" stop-color="#c4573b"/></linearGradient>
+<path id="pt" d="M0,-52 C14,-80 14,-118 0,-146 C-14,-118 -14,-80 0,-52Z"/>
+</defs>
+<ellipse cx="60" cy="130" rx="260" ry="190" fill="url(#nb1)" transform="rotate(-25 60 130)"/>
+<ellipse cx="360" cy="520" rx="280" ry="170" fill="url(#nb2)" transform="rotate(20 360 520)"/>
+<ellipse cx="90" cy="740" rx="250" ry="150" fill="url(#nb3)" transform="rotate(-12 90 740)"/>
+<g class="tw" fill="#fff" opacity=".8"><circle cx="173" cy="162" r="1.6"/><circle cx="341" cy="57" r="0.8"/><circle cx="282" cy="104" r="1.2"/><circle cx="306" cy="67" r="1"/><circle cx="27" cy="96" r="1.6"/><circle cx="222" cy="79" r="1"/><circle cx="54" cy="572" r="1.6"/><circle cx="38" cy="587" r="0.8"/><circle cx="122" cy="653" r="0.8"/><circle cx="303" cy="607" r="1.6"/><circle cx="33" cy="234" r="0.8"/><circle cx="293" cy="144" r="1.2"/><circle cx="222" cy="155" r="0.8"/><circle cx="300" cy="323" r="1"/><circle cx="60" cy="603" r="1"/><circle cx="198" cy="107" r="0.8"/><circle cx="296" cy="69" r="1"/><circle cx="262" cy="704" r="1.6"/><circle cx="168" cy="484" r="1.6"/><circle cx="193" cy="314" r="1"/><circle cx="100" cy="723" r="1"/><circle cx="49" cy="596" r="1.2"/><circle cx="276" cy="514" r="1.2"/><circle cx="381" cy="467" r="1.2"/><circle cx="319" cy="82" r="0.8"/><circle cx="270" cy="436" r="1"/><circle cx="183" cy="163" r="1.6"/><circle cx="223" cy="48" r="0.8"/><circle cx="293" cy="594" r="1.2"/><circle cx="182" cy="719" r="1.2"/><circle cx="312" cy="516" r="1.6"/><circle cx="43" cy="103" r="1.2"/><circle cx="250" cy="721" r="0.8"/><circle cx="39" cy="756" r="1.2"/><circle cx="339" cy="599" r="1.6"/><circle cx="153" cy="741" r="1.6"/><circle cx="350" cy="363" r="0.8"/><circle cx="244" cy="371" r="1"/><circle cx="320" cy="127" r="1.6"/><circle cx="38" cy="231" r="1.2"/><circle cx="74" cy="764" r="1"/><circle cx="211" cy="408" r="1.6"/><circle cx="49" cy="178" r="1.6"/><circle cx="213" cy="570" r="1.2"/><circle cx="78" cy="448" r="1.2"/><circle cx="369" cy="433" r="1.2"/><circle cx="357" cy="397" r="1"/><circle cx="85" cy="92" r="1"/><circle cx="85" cy="245" r="1"/><circle cx="14" cy="504" r="1"/><circle cx="142" cy="296" r="0.8"/><circle cx="82" cy="437" r="1.2"/><circle cx="320" cy="587" r="1.2"/><circle cx="72" cy="715" r="0.8"/><circle cx="241" cy="704" r="1.6"/><circle cx="211" cy="416" r="1.6"/><circle cx="61" cy="501" r="1.6"/><circle cx="39" cy="203" r="0.8"/><circle cx="114" cy="459" r="1"/><circle cx="64" cy="356" r="0.8"/></g>
+<g class="tw2" fill="#bcd4ff" opacity=".9"><circle cx="60" cy="8" r="1.8"/><circle cx="85" cy="557" r="1"/><circle cx="194" cy="636" r="1"/><circle cx="44" cy="220" r="1.8"/><circle cx="200" cy="160" r="1.8"/><circle cx="137" cy="363" r="1.8"/><circle cx="194" cy="493" r="1"/><circle cx="67" cy="507" r="1.4"/><circle cx="253" cy="503" r="1.4"/><circle cx="51" cy="155" r="1"/><circle cx="391" cy="358" r="1.8"/><circle cx="143" cy="498" r="1.8"/><circle cx="90" cy="536" r="1"/><circle cx="113" cy="548" r="1.4"/><circle cx="83" cy="714" r="1.8"/><circle cx="21" cy="784" r="1.8"/><circle cx="160" cy="666" r="1"/><circle cx="364" cy="275" r="1.8"/><circle cx="195" cy="179" r="1.4"/><circle cx="122" cy="553" r="1.8"/><circle cx="265" cy="345" r="1.8"/><circle cx="122" cy="635" r="1"/></g>
+<circle cx="200" cy="420" r="210" fill="url(#love)" opacity=".3"/>
+<g class="rose" transform="translate(200 420)">
+ <g class="spin" fill="none" stroke="#f4c24f" stroke-width="1.2" opacity=".32">
+  <circle r="196"/><circle r="170" stroke-dasharray="2 7"/><circle r="148"/>
+  <g stroke-width=".8" opacity=".6"><path d="M0,-40 L0,-196" transform="rotate(0)"/><path d="M0,-40 L0,-196" transform="rotate(15)"/><path d="M0,-40 L0,-196" transform="rotate(30)"/><path d="M0,-40 L0,-196" transform="rotate(45)"/><path d="M0,-40 L0,-196" transform="rotate(60)"/><path d="M0,-40 L0,-196" transform="rotate(75)"/><path d="M0,-40 L0,-196" transform="rotate(90)"/><path d="M0,-40 L0,-196" transform="rotate(105)"/><path d="M0,-40 L0,-196" transform="rotate(120)"/><path d="M0,-40 L0,-196" transform="rotate(135)"/><path d="M0,-40 L0,-196" transform="rotate(150)"/><path d="M0,-40 L0,-196" transform="rotate(165)"/><path d="M0,-40 L0,-196" transform="rotate(180)"/><path d="M0,-40 L0,-196" transform="rotate(195)"/><path d="M0,-40 L0,-196" transform="rotate(210)"/><path d="M0,-40 L0,-196" transform="rotate(225)"/><path d="M0,-40 L0,-196" transform="rotate(240)"/><path d="M0,-40 L0,-196" transform="rotate(255)"/><path d="M0,-40 L0,-196" transform="rotate(270)"/><path d="M0,-40 L0,-196" transform="rotate(285)"/><path d="M0,-40 L0,-196" transform="rotate(300)"/><path d="M0,-40 L0,-196" transform="rotate(315)"/><path d="M0,-40 L0,-196" transform="rotate(330)"/><path d="M0,-40 L0,-196" transform="rotate(345)"/></g>
+ </g>
+ <g class="spin2" fill="url(#glass)" fill-opacity=".16" stroke="#f4c24f" stroke-width="1.3" stroke-opacity=".5"><use href="#pt" transform="rotate(0)"/><use href="#pt" transform="rotate(30)"/><use href="#pt" transform="rotate(60)"/><use href="#pt" transform="rotate(90)"/><use href="#pt" transform="rotate(120)"/><use href="#pt" transform="rotate(150)"/><use href="#pt" transform="rotate(180)"/><use href="#pt" transform="rotate(210)"/><use href="#pt" transform="rotate(240)"/><use href="#pt" transform="rotate(270)"/><use href="#pt" transform="rotate(300)"/><use href="#pt" transform="rotate(330)"/></g>
+ <g fill="#f4c24f" opacity=".5"><circle cx="0" cy="-160" r="4" transform="rotate(15)"/><circle cx="0" cy="-160" r="4" transform="rotate(45)"/><circle cx="0" cy="-160" r="4" transform="rotate(75)"/><circle cx="0" cy="-160" r="4" transform="rotate(105)"/><circle cx="0" cy="-160" r="4" transform="rotate(135)"/><circle cx="0" cy="-160" r="4" transform="rotate(165)"/><circle cx="0" cy="-160" r="4" transform="rotate(195)"/><circle cx="0" cy="-160" r="4" transform="rotate(225)"/><circle cx="0" cy="-160" r="4" transform="rotate(255)"/><circle cx="0" cy="-160" r="4" transform="rotate(285)"/><circle cx="0" cy="-160" r="4" transform="rotate(315)"/><circle cx="0" cy="-160" r="4" transform="rotate(345)"/></g>
+ <circle r="52" fill="none" stroke="#f4c24f" stroke-width="1.2" opacity=".5"/>
+ <circle r="40" fill="#f4c24f" fill-opacity=".1" stroke="#f4c24f" stroke-width=".8" opacity=".6"/>
+ <g class="beat" transform="translate(0 4)">
+  <path d="M0,24 C-34,0 -26,-30 -12,-30 C-5,-30 0,-24 0,-20 C0,-24 5,-30 12,-30 C26,-30 34,0 0,24Z" fill="#c4573b" fill-opacity=".5" stroke="#ffd98a" stroke-width="1.6" opacity=".85"/>
+  <path d="M0,-52 C-6,-44 -3,-38 0,-34 C3,-38 6,-44 0,-52Z" fill="#ffd98a" opacity=".8" transform="translate(0 6)"/>
+  <path d="M0,-14 V10 M-8,-6 H8" stroke="#ffd98a" stroke-width="2" opacity=".9"/>
+ </g>
+</g>
+<g class="crown" fill="#f4c24f"><polygon points="69.6,84.7 70.7,87.7 73.9,87.8 71.4,89.8 72.2,92.9 69.6,91.1 67.0,92.9 67.8,89.8 65.3,87.8 68.5,87.7"/><polygon points="81.5,65.4 82.6,68.3 85.8,68.5 83.3,70.5 84.1,73.5 81.5,71.8 78.8,73.5 79.7,70.5 77.2,68.5 80.4,68.3"/><polygon points="100.0,48.4 101.1,51.4 104.3,51.5 101.8,53.5 102.6,56.5 100.0,54.8 97.3,56.5 98.2,53.5 95.7,51.5 98.9,51.4"/><polygon points="124.1,34.7 125.2,37.7 128.4,37.8 125.9,39.8 126.8,42.9 124.1,41.1 121.5,42.9 122.3,39.8 119.8,37.8 123.0,37.7"/><polygon points="152.5,25.1 153.6,28.1 156.8,28.2 154.3,30.2 155.1,33.3 152.5,31.5 149.9,33.3 150.7,30.2 148.2,28.2 151.4,28.1"/><polygon points="183.5,20.2 184.7,23.1 187.8,23.3 185.3,25.2 186.2,28.3 183.5,26.5 180.9,28.3 181.8,25.2 179.3,23.3 182.4,23.1"/><polygon points="215.5,20.1 216.6,23.1 219.8,23.2 217.3,25.2 218.2,28.2 215.5,26.5 212.9,28.2 213.7,25.2 211.2,23.2 214.4,23.1"/><polygon points="246.6,24.9 247.7,27.9 250.9,28.0 248.4,30.0 249.3,33.1 246.6,31.3 244.0,33.1 244.8,30.0 242.3,28.0 245.5,27.9"/><polygon points="275.1,34.4 276.2,37.3 279.4,37.5 276.9,39.5 277.7,42.5 275.1,40.8 272.5,42.5 273.3,39.5 270.8,37.5 274.0,37.3"/><polygon points="299.4,47.9 300.5,50.9 303.7,51.0 301.2,53.0 302.0,56.1 299.4,54.3 296.7,56.1 297.6,53.0 295.1,51.0 298.3,50.9"/><polygon points="318.1,64.8 319.2,67.8 322.4,67.9 319.9,69.9 320.7,73.0 318.1,71.2 315.4,73.0 316.3,69.9 313.8,67.9 317.0,67.8"/><polygon points="330.2,84.1 331.3,87.1 334.4,87.2 332.0,89.2 332.8,92.3 330.2,90.5 327.5,92.3 328.4,89.2 325.9,87.2 329.0,87.1"/></g>
+<g fill="none" stroke="#f4c24f" stroke-width="1" opacity=".22">
+ <ellipse cx="200" cy="600" rx="260" ry="70" transform="rotate(-8 200 600)"/>
+ <ellipse cx="200" cy="600" rx="200" ry="52" transform="rotate(-8 200 600)" stroke-dasharray="3 8"/>
+ <circle cx="332" cy="572" r="4" fill="#f4c24f" stroke="none"/>
+ <circle cx="62" cy="630" r="3" fill="#f4c24f" stroke="none"/>
+</g>
+<g transform="translate(200 690)" opacity=".35" fill="none" stroke="#f4c24f" stroke-width="1.2">
+ <path d="M-34,0 A34,34 0 1 0 -6,-32 A26,26 0 1 1 -34,0Z" fill="#f4c24f" fill-opacity=".25"/>
+ <path d="M0,-70 V-40 M-12,-58 H12" stroke-width="1.6"/>
+</g>
+</svg>
+</div>
+
+<!-- INTRO -->
+<main class="screen on" id="s-intro" aria-labelledby="introTitle">
+  <div class="hero">
+    <svg viewBox="0 0 150 150" aria-hidden="true" id="introArt"></svg>
+    <div class="kicker">Class 6 activity</div>
+    <h1 id="introTitle" tabindex="-1">Orbit Check</h1>
+    <p class="lead">Your life is a galaxy. Every relationship is an orbit, and each one can be in order, burning too hot, or drifting away.</p>
+  </div>
+  <section class="panel">
+    <h2>The order of love, first to last</h2>
+    <ul class="orbit-list" id="introOrbits"></ul>
+  </section>
+  <section class="panel">
+    <h2>How it works</h2>
+    <p>Ten real moments where two loves pull against each other. Every card gets two taps. First, what you would honestly do. Nobody sees it and it is not scored. Second, the answer that keeps God's order and breaks no Church teaching. That one counts for team points. About 8 minutes, then you talk it over in your group.</p>
+    <div class="key" style="margin-top:14px">
+      <div><span class="dot gold"></span><span><b>In orbit</b> Love in the right order.</span></div>
+      <div><span class="dot hot"></span><span><b>Too much</b> Overdone, off balance.</span></div>
+      <div><span class="dot dim"></span><span><b>Too little</b> Neglected or lukewarm.</span></div>
+    </div>
+  </section>
+  <button class="btn btn-gold" id="startBtn" type="button">Start</button>
+  <p class="tiny">Nothing is saved or sent. No names. Nobody sees your answers but you.</p>
+  <p class="tiny" id="introSrc"></p>
+</main>
+
+<!-- CARD -->
+<main class="screen" id="s-card" aria-labelledby="cardOrbit">
+  <div class="topbar">
+    <svg viewBox="0 0 52 52" aria-hidden="true" id="miniOrbit"></svg>
+    <div>
+      <div class="t1">Orbit</div>
+      <div class="t2" id="cardOrbit" tabindex="-1"></div>
+    </div>
+    <div class="count" id="cardCount"></div>
+  </div>
+  <div class="track" id="track" aria-hidden="true"></div>
+  <p class="scenario" id="scenario"></p>
+  <p class="ask" id="askLine">What would you most likely do?</p>
+  <div class="answers" id="answers"></div>
+  <section class="reveal" id="reveal" hidden aria-live="polite">
+    <h3 id="revVerdict"></h3>
+    <p class="why" id="revWhy"></p>
+    <span class="src" id="revSrc"></span>
+    <button class="btn btn-gold" id="nextBtn" type="button">Next card</button>
+  </section>
+</main>
+
+<!-- GALAXY -->
+<main class="screen" id="s-galaxy" aria-labelledby="galTitle">
+  <div class="kicker">Your result</div>
+  <h2 class="big" id="galTitle" tabindex="-1">Your galaxy</h2>
+  <div class="galaxy-wrap"><canvas id="galaxy" role="img" aria-label="Your galaxy"></canvas></div>
+  <p class="read" id="readLine"></p>
+  <ul class="legend" id="legend"></ul>
+  <button class="btn btn-gold" id="toPick" type="button">Choose an orbit for this week</button>
+</main>
+
+<!-- PICK -->
+<main class="screen" id="s-pick" aria-labelledby="pickTitle">
+  <div class="kicker">This week</div>
+  <h2 class="big" id="pickTitle" tabindex="-1">Pick one orbit to work on</h2>
+  <p class="ask" style="margin-bottom:0">One orbit only. Small and real beats big and forgotten.</p>
+  <div class="picks" id="picks"></div>
+  <section class="action" id="action" hidden aria-live="polite">
+    <div class="kicker" id="actionKicker"></div>
+    <p id="actionText"></p>
+  </section>
+  <button class="btn btn-gold" id="toFinal" type="button" hidden>Finish</button>
+</main>
+
+<!-- FINAL -->
+<main class="screen" id="s-final" aria-labelledby="finalLine">
+  <div class="final">
+    <div class="kicker">Orbit Check complete</div>
+    <h2 class="line" id="finalLine" tabindex="-1">Love in the right order. <span>It starts inside.</span></h2>
+    <div class="week" id="weekNote"></div>
+    <button class="btn btn-gold" id="toLeader" type="button">Show your leader</button>
+    <button class="btn btn-ghost" id="restartBtn" type="button">Start over</button>
+  </div>
+</main>
+
+<!-- LEADER -->
+<main class="screen" id="s-leader" aria-labelledby="leadTitle">
+  <div class="kicker">For the team leader</div>
+  <h2 class="big" id="leadTitle" tabindex="-1">Orbit Check score</h2>
+  <div class="box">
+    <div class="score" id="leadScore"></div>
+    <div class="of">in-order answers out of 10</div>
+    <div class="meter" id="leadMeter" aria-hidden="true"></div>
+  </div>
+  <p class="who">Leader: check the number and award team points. Boys vs. girls.</p>
+  <button class="btn btn-ghost" id="leadBack" type="button">Back</button>
+</main>
+
+<script>
+/* ===== EDIT HERE: every source tag lives in this one list. Cards below point at these keys. ===== */
+const SOURCES = {
+  mark1230: 'Mark 12:30-31',
+  ccc2180: 'CCC 2180-2181',
+  ccc1457: 'CCC 1457',
+  ccc971: 'CCC 956, 971',
+  ccc2217: 'CCC 2217, 2482',
+  ccc2219: 'CCC 2214-2219, 2477',
+  ccc2489: 'CCC 2482, 2489, 2511',
+  ccc1868: 'CCC 1868, 1861',
+  matt1815: 'Matthew 18:15',
+  ccc1806: 'CCC 1806',
+  ccc2187: 'CCC 2185-2187'
+};
+
+/* ===== Orbits, in the Order of Love, with one doable action each ===== */
+const ORBITS = [
+  { id: 'god',     name: 'God',                action: 'Give God five quiet minutes each morning this week, phone in another room. Say thanks, then listen.' },
+  { id: 'heaven',  name: 'Heavenly family',    action: 'Pray one Eternal Rest for someone who died, every night this week.' },
+  { id: 'parents', name: 'Parents and family', action: 'Once a day this week, do one job at home before anyone asks you.' },
+  { id: 'friends', name: 'Friends',            action: 'Pick one friend you trust. Ask how they are really doing, then listen with your phone away.' },
+  { id: 'self',    name: 'Self',               action: 'Each night this week, name one thing you did well and one thing to fix tomorrow. Thank God, then go to sleep.' },
+  { id: 'work',    name: 'Work',               action: 'Greet every teacher, coach or boss by name this week. Be on time, be polite, and keep private things private.' }
+];
+
+/* ===== The ten cards. t: excess = too much, neglect = too little, ordered = in orbit. why is 20 words or fewer. ===== */
+const CARDS = [
+  { orbit: 'god', src: 'ccc2180',
+    text: 'Your friends planned a beach day for Sunday. They leave at 8 AM and get back at 9 PM. The Masses near you are at 7:30, 10 and 5. Your parents say it is your call.',
+    a: [
+      { t: 'ordered', text: 'Go to the 7:30 Mass, then get a ride and meet them at the beach late.', why: 'Sunday Mass is a real duty, and a fun day with friends after it is a good thing. You keep both.' },
+      { t: 'neglect', text: 'Go to the beach and watch a livestream Mass that night. God sees you trying.', why: 'A livestream is a good prayer, but it does not count as going to Mass when you are able to go.' },
+      { t: 'excess',  text: 'Skip the trip and tell your friends that going to the beach on a Sunday is a sin.', why: 'Sunday is a day for rest and joy too. Calling a beach day a sin adds a rule the Church does not teach.' }
+    ] },
+  { orbit: 'god', src: 'ccc1457',
+    text: 'Last week you did something you know was seriously wrong. Now you are at Mass with your family, and your whole row is getting up for Communion.',
+    a: [
+      { t: 'neglect', text: 'Go up anyway. You are really sorry, and staying seated would make everyone ask questions.', why: 'Being sorry matters a lot. But after a mortal sin, the Church asks you to go to Confession before Communion.' },
+      { t: 'ordered', text: 'Stay in the pew, make a spiritual communion, and get to Confession this week.', why: 'After a mortal sin, Confession comes before Communion. Staying seated is not shame. It is the way back. Not sure if it was mortal? Ask a priest.' },
+      { t: 'excess',  text: 'Stop coming to Mass until you feel worthy again.', why: 'None of us earns Communion. Keep coming to Sunday Mass, and go to Confession. Running away is not the answer.' }
+    ] },
+  { orbit: 'heaven', src: 'ccc971',
+    text: 'A friend says, "Catholics worship Mary and the saints instead of God." You are not sure how to answer.',
+    a: [
+      { t: 'neglect', text: 'Agree to keep the peace, and quietly stop asking the saints to pray for you.', why: 'Your family in heaven is real. Dropping them to avoid an awkward talk gives up a gift God gave you.' },
+      { t: 'excess',  text: 'Say Mary can answer prayers on her own power, the same way God can.', why: 'Mary is not God. We honor her and ask her prayers, but we worship God alone.' },
+      { t: 'ordered', text: 'Say you ask the saints to pray for you, the way you ask a friend to pray, and you worship God alone.', why: 'Honor is not worship. Asking the saints to pray for us is like asking a friend, only they are closer to God.' }
+    ] },
+  { orbit: 'parents', src: 'ccc2217',
+    text: 'Your mom calls you in sick so the family can leave early to visit Grandma. She asks you to back up the story if a teacher asks.',
+    a: [
+      { t: 'excess',  text: 'Back up the story. It is a small lie, it is for family, and she is your mom.', why: 'Parents deserve obedience in what is good. A lie is never good, even a small one for a good reason.' },
+      { t: 'ordered', text: 'Go on the trip, but ask her kindly if you can just give the real reason, because you do not want to lie. If she still insists, do not say anything false.', why: 'You honor her and keep the truth. Saying no to the lie, gently, is not disrespect.' },
+      { t: 'neglect', text: 'Refuse to go, and tell the teacher your mom made the whole thing up.', why: 'You do not lie, but you also shame your mom in public. Honor her even while saying no.' }
+    ] },
+  { orbit: 'parents', src: 'ccc2219',
+    text: 'Your parents are divorced. Every weekend at your dad\'s place, he complains about your mom and wants you to agree.',
+    a: [
+      { t: 'excess',  text: 'Agree with whatever he says so the weekend stays calm.', why: 'Keeping the peace with one parent by tearing down the other is not honor. And agreeing to what you do not believe is not honest.' },
+      { t: 'neglect', text: 'Tell him he is a terrible father and refuse to visit him again.', why: 'Refusing to see him hurts you both, and he is still your father. Honor does not mean agreeing with him or putting up with harm.' },
+      { t: 'ordered', text: 'Tell him calmly that you love them both and will not take sides, then change the subject.', why: 'You honor both parents and stay honest. If it keeps hurting you, or you ever feel unsafe, tell a trusted adult.' }
+    ] },
+  { orbit: 'friends', src: 'ccc2489',
+    text: 'Your friend tells you he has been drinking at parties and makes you swear not to tell. His mom, who is close with your mom, asks you straight out if he drinks.',
+    a: [
+      { t: 'excess',  text: 'Say no, he does not drink. A promise is a promise.', why: 'Loyalty is good, but a lie is still a lie. You can keep a secret without lying.' },
+      { t: 'neglect', text: 'Tell her everything, plus the other stuff you have heard about him.', why: 'Spreading rumors is not love. Tell only what you know, and only to someone who can help.' },
+      { t: 'ordered', text: 'Do not lie. Tell her it is his to tell, push him to talk to her, and tell an adult if he is ever in danger.', why: 'You may keep a confidence, but you may never lie. If you fear for his safety, even from the drinking, tell a trusted adult.' }
+    ] },
+  { orbit: 'friends', src: 'ccc1868',
+    text: 'Someone screenshots a girl\'s private message to her crush and drops it in your group chat. It is honestly funny. Everyone is waiting for your reaction.',
+    a: [
+      { t: 'neglect', text: 'Send one laughing emoji. You did not post it, so it is not on you.', why: 'Laughing along helps it spread. When we join in someone else\'s wrong, we can share in it.' },
+      { t: 'ordered', text: 'Do not react, and tell the group, or one friend, that it is her private thing and you are out.', why: 'Stepping out costs a little and protects someone who is not in the chat. If it keeps spreading, tell a trusted adult.' },
+      { t: 'excess',  text: 'Tell the whole chat that everyone in it is a horrible person.', why: 'Name what was wrong, not who is evil. Leave hearts to God.' }
+    ] },
+  { orbit: 'self', src: 'matt1815',
+    text: 'Your friends roast each other all the time. Lately the jokes about your weight really sting, and you laugh along so nobody thinks you are too sensitive.',
+    a: [
+      { t: 'neglect', text: 'Keep laughing. The friendship matters more than your feelings.', why: 'Loving your friends does not mean letting them chip away at you. You matter to God too.' },
+      { t: 'excess',  text: 'Roast back harder, about the thing they are most insecure about.', why: 'Payback just spreads the hurt. Mockery wounds people God loves.' },
+      { t: 'ordered', text: 'Tell one friend privately and calmly that those jokes hurt, and ask them to stop.', why: 'Jesus says to go to your brother alone first. It is honest and kind. If it keeps up, tell a parent or counselor.' }
+    ] },
+  { orbit: 'self', src: 'ccc1806',
+    text: 'It is 11 PM. A friend texts that she is having a really bad night and wants to call. You have a final at 8 AM and you are exhausted.',
+    a: [
+      { t: 'excess',  text: 'Stay on the phone until 3 AM. A real friend never hangs up.', why: 'Make sure she is safe first. But staying up until 3 every time wrecks you and helps nobody long term. That is not prudence.' },
+      { t: 'neglect', text: 'Leave her on read and go to sleep. Your grades come first.', why: 'Your sleep matters, but ignoring a friend in pain is not the answer. Her need is real tonight too.' },
+      { t: 'ordered', text: 'Call for a little while, make sure she is safe, and plan to talk after your test. If she talks about hurting herself, tell an adult now.', why: 'Prudence weighs real care for her and real care for you. If she talks about hurting herself, tell an adult right away, even if she asked you not to. You can also call or text 988.' }
+    ] },
+  { orbit: 'work', src: 'ccc2187',
+    text: 'Your first job, at a boba shop, schedules you every Sunday morning. You are saving for a car, and your parents say it is up to you.',
+    a: [
+      { t: 'neglect', text: 'Take the shifts and skip Mass for now. Work is a good excuse.', why: 'Saving for a car is good, but it is not a serious reason to miss Mass when other Mass times exist.' },
+      { t: 'excess',  text: 'Quit. Catholics are never allowed to work on Sundays.', why: 'Some people have to work Sundays. The Church asks you to keep Mass and some rest, not to quit.' },
+      { t: 'ordered', text: 'Keep the job, go to the Saturday vigil or the Sunday evening Mass, and ask for some Sundays off.', why: 'You keep your duty to God and your job. The vigil Mass counts for Sunday.' }
+    ] }
+];
+
+/* Planet colors, one per orbit, same order as ORBITS: Sun, Moon, Earth, Neptune, Saturn, Jupiter. Color only. */
+const OCOL = ['#f4c24f', '#cfd6de', '#4f9fe6', '#2cb3a5', '#ecdca2', '#d09a68'];
+
+const LABEL = { ordered: 'In order', excess: 'Out of order', neglect: 'Out of order' };
+
+/* ===== State (lives only in this page; nothing is stored or sent) ===== */
+let idx = 0, step = 1, honest = null, results = [], locked = false, chosenOrbit = null, lastScreen = 'final', stats = [], raf = 0;
+const $ = id => document.getElementById(id);
+const orbitIndex = id => ORBITS.findIndex(o => o.id === id);
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo(0, 0);
+  const h = document.querySelector('#' + id + ' [tabindex="-1"]');
+  if (h) h.focus({ preventScroll: true });
+  cancelAnimationFrame(raf);
+  if (id === 's-galaxy') startGalaxy();
+}
+
+/* Small ring diagram: the current orbit glows gold */
+function ringSvg(svg, size, activeIdx) {
+  const c = size / 2, n = ORBITS.length, rMax = size / 2 - 3, rMin = size * 0.11;
+  let html = '<circle cx="' + c + '" cy="' + c + '" r="' + (size * 0.055) + '" fill="#f4c24f"/>';
+  for (let i = 0; i < n; i++) {
+    const r = rMin + (rMax - rMin) * (i / (n - 1));
+    const on = i === activeIdx;
+    html += '<circle cx="' + c + '" cy="' + c + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (on ? OCOL[i] : '#2a3441') + '" stroke-width="' + (on ? 2.4 : 1) + '"/>';
+    if (on) html += '<circle cx="' + (c + r).toFixed(1) + '" cy="' + c + '" r="' + (size * 0.045) + '" fill="' + OCOL[i] + '"/>';
+  }
+  svg.innerHTML = html;
+}
+
+/* ===== Intro ===== */
+ringSvg($('introArt'), 150, -1);
+$('introOrbits').innerHTML = ORBITS.map(o => '<li>' + o.name + '</li>').join('');
+$('introSrc').textContent = 'You shall love the Lord your God with all your heart. You shall love your neighbor as yourself. ' + SOURCES.mark1230;
+$('startBtn').addEventListener('click', () => { idx = 0; results = []; chosenOrbit = null; showCard(); });
+
+/* ===== Cards: tap 1 = what you would honestly do (not scored), tap 2 = what keeps God's order (scored) ===== */
+function showCard() {
+  const c = CARDS[idx];
+  locked = false; step = 1; honest = null;
+  $('cardOrbit').textContent = ORBITS[orbitIndex(c.orbit)].name;
+  $('cardCount').textContent = (idx + 1) + ' of ' + CARDS.length;
+  ringSvg($('miniOrbit'), 52, orbitIndex(c.orbit));
+  $('s-card').style.setProperty('--oc', OCOL[orbitIndex(c.orbit)]);
+  $('track').innerHTML = CARDS.map((_, i) => '<i class="' + (i < idx ? 'done' : i === idx ? 'now' : '') + '"></i>').join('');
+  $('scenario').textContent = c.text;
+  $('askLine').innerHTML = '<b>Tap 1 of 2.</b> Be honest: what would you <b>actually</b> do?';
+  const box = $('answers');
+  box.className = 'answers';
+  box.innerHTML = '';
+  shuffle(c.a).forEach(ans => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ans t-' + ans.t;
+    b.innerHTML = '<span class="mine" hidden>What I would do</span><span class="lab"></span><span class="tx"></span>';
+    b.querySelector('.tx').textContent = ans.text;
+    b.addEventListener('click', () => choose(ans, b));
+    box.appendChild(b);
+  });
+  $('reveal').hidden = true;
+  show('s-card');
+}
+
+function choose(ans, btn) {
+  if (locked) return;
+  const c = CARDS[idx];
+  if (step === 1) {
+    honest = ans;
+    btn.classList.add('honest');
+    btn.querySelector('.mine').hidden = false;
+    step = 2;
+    $('askLine').innerHTML = '<b>Tap 2 of 2.</b> Now pick the answer that keeps God\'s order and breaks no Church teaching. <b>This one counts for points.</b> It can be the same answer.';
+    $('askLine').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    return;
+  }
+  locked = true;
+  const ok = ans.t === 'ordered';
+  results.push({ orbit: c.orbit, t: honest.t, ok, match: honest === ans });
+  const box = $('answers');
+  box.classList.add('locked');
+  btn.classList.add('picked');
+  box.querySelectorAll('.ans').forEach(b => {
+    const isRight = b.classList.contains('t-ordered');
+    b.querySelector('.lab').textContent = isRight ? 'In order' : 'Out of order';
+  });
+  const right = c.a.find(x => x.t === 'ordered');
+  const rev = $('reveal');
+  rev.className = 'reveal ' + (ok ? 'r-ordered' : 'r-excess');
+  $('revVerdict').textContent = ok ? 'In order.' : 'Out of order.';
+  $('revWhy').textContent = ok ? right.why : ans.why + ' In order: ' + right.why;
+  $('revSrc').textContent = SOURCES[c.src];
+  $('nextBtn').textContent = idx === CARDS.length - 1 ? 'See my galaxy' : 'Next card';
+  rev.hidden = false;
+  rev.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' });
+}
+$('nextBtn').addEventListener('click', () => {
+  if (idx < CARDS.length - 1) { idx++; showCard(); } else { buildResults(); show('s-galaxy'); }
+});
+
+/* ===== Results ===== */
+function buildResults() {
+  stats = ORBITS.map(o => {
+    const r = results.filter(x => x.orbit === o.id);
+    const ok = r.filter(x => x.t === 'ordered').length;
+    const ex = r.filter(x => x.t === 'excess').length;
+    const ne = r.filter(x => x.t === 'neglect').length;
+    let state = 'gold';
+    if (ok < r.length) state = ex >= ne ? 'hot' : 'dim';
+    return { id: o.id, name: o.name, n: r.length, ok, ex, ne, state, frac: r.length ? ok / r.length : 0 };
+  });
+  const score = results.filter(x => x.ok).length;
+  const matched = results.filter(x => x.match && x.ok).length;
+
+  const best = Math.max(...stats.map(s => s.frac)), worst = Math.min(...stats.map(s => s.frac));
+  let line;
+  if (best === 1 && worst === 1) line = 'All six orbits held. Nothing is shaky. <span>Guard it.</span>';
+  else if (best === worst) line = 'Your orbits all read the same. <span>Pick one and start.</span>';
+  else {
+    const strong = stats.find(s => s.frac === best).name, shaky = stats.find(s => s.frac === worst).name;
+    line = 'Your strongest orbit: <span>' + strong + '.</span> Your shakiest: <span>' + shaky + '.</span>';
+  }
+  $('readLine').innerHTML = line + '<br><small>Your galaxy shows your honest answers. Your honest answer was also the in-order one on ' + matched + ' of ' + results.length + ' cards.</small>';
+
+  const word = { gold: 'In orbit', hot: 'Too much', dim: 'Too little' };
+  $('legend').innerHTML = stats.map(s =>
+    '<li><span class="sw ' + s.state + '"></span><span class="nm">' + s.name + '</span><span class="st ' + s.state + '">' + word[s.state] + ' &middot; ' + s.ok + ' of ' + s.n + '</span></li>'
+  ).join('');
+  $('galaxy').setAttribute('aria-label', 'Your galaxy. ' + stats.map(s => s.name + ': ' + word[s.state]).join('. ') + '.');
+
+  $('leadScore').textContent = score;
+  $('leadMeter').innerHTML = results.map(x => '<i class="' + (x.ok ? 'on' : '') + '"></i>').join('');
+
+  /* pick screen */
+  $('picks').innerHTML = '';
+  ORBITS.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pick';
+    b.innerHTML = '<span class="nm"></span><small></small>';
+    b.querySelector('.nm').textContent = o.name;
+    b.querySelector('small').textContent = word[stats[i].state];
+    b.addEventListener('click', () => {
+      chosenOrbit = i;
+      document.querySelectorAll('.pick').forEach(p => p.classList.toggle('sel', p === b));
+      $('actionKicker').textContent = 'Your week: ' + o.name;
+      $('actionText').textContent = o.action;
+      $('action').hidden = false;
+      $('toFinal').hidden = false;
+      $('toFinal').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' });
+    });
+    $('picks').appendChild(b);
+  });
+  $('action').hidden = true; $('toFinal').hidden = true;
+}
+$('toPick').addEventListener('click', () => show('s-pick'));
+$('toFinal').addEventListener('click', () => {
+  const o = ORBITS[chosenOrbit];
+  $('weekNote').innerHTML = '<b></b><span></span>';
+  $('weekNote').querySelector('b').textContent = 'Your orbit this week: ' + o.name;
+  $('weekNote').querySelector('span').textContent = o.action;
+  lastScreen = 's-final';
+  show('s-final');
+});
+$('toLeader').addEventListener('click', () => show('s-leader'));
+$('leadBack').addEventListener('click', () => show('s-final'));
+$('restartBtn').addEventListener('click', () => {
+  idx = 0; results = []; chosenOrbit = null; stats = [];
+  show('s-intro');
+});
+
+/* ===== Galaxy canvas ===== */
+const cv = $('galaxy'), ctx = cv.getContext('2d');
+const STARS = (function () {
+  let s = 7, out = [];
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 90; i++) out.push({ x: rnd(), y: rnd(), r: 0.4 + rnd() * 1.1, p: rnd() * 6.28 });
+  return out;
+})();
+
+function sizeCanvas() {
+  const w = cv.clientWidth || 340, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const px = Math.round(w * dpr);
+  if (cv.width !== px) { cv.width = px; cv.height = px; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return w;
+}
+
+function drawGalaxy(t) {
+  const s = sizeCanvas(), cx = s / 2, cy = s / 2;
+  ctx.clearRect(0, 0, s, s);
+  /* soft core haze */
+  const haze = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 0.5);
+  haze.addColorStop(0, 'rgba(244,194,79,0.16)'); haze.addColorStop(0.5, 'rgba(244,194,79,0.04)'); haze.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = haze; ctx.fillRect(0, 0, s, s);
+  /* background stars */
+  STARS.forEach(st => {
+    const a = 0.35 + 0.35 * Math.sin(t * 1.5 + st.p);
+    ctx.fillStyle = 'rgba(225,236,255,' + a.toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(st.x * s, st.y * s, st.r, 0, 6.2832); ctx.fill();
+  });
+
+  stats.forEach((st, i) => {
+    const r = s * (0.15 + i * 0.062);
+    const base = i * 1.05;
+    const col = OCOL[i];
+    ctx.save();
+    ctx.shadowBlur = 0; ctx.setLineDash([]);
+    if (st.state === 'gold') {
+      const a = base + t * (0.5 - i * 0.04);
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.shadowColor = col; ctx.shadowBlur = 5;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.stroke();
+      const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+      ctx.fillStyle = col; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, 6.2832); ctx.fill();
+    } else if (st.state === 'hot') {
+      const wob = Math.sin(t * 3 + i) * 0.05;
+      const ox = s * 0.016 * Math.cos(i * 2 + t * 0.7), oy = s * 0.016 * Math.sin(i * 2 + t * 0.9);
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.shadowColor = '#e0694a'; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.ellipse(cx + ox, cy + oy, r * (1 + wob), r * (1 - wob), i * 0.6, 0, 6.2832); ctx.stroke();
+      const a = base + t * (1.5 + i * 0.1);
+      const px = cx + ox + r * Math.cos(a), py = cy + oy + r * Math.sin(a);
+      ctx.strokeStyle = '#e0694a'; ctx.lineWidth = 2; ctx.shadowBlur = 4;
+      for (let k = 0; k < 7; k++) {
+        const ang = a + k * 0.9 + t * 2, len = 7 + 7 * Math.abs(Math.sin(t * 5 + k + i));
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + len * Math.cos(ang), py + len * Math.sin(ang)); ctx.stroke();
+      }
+      ctx.fillStyle = col; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(px, py, 6.5, 0, 6.2832); ctx.fill();
+    } else {
+      const drift = Math.sin(t * 0.6 + i * 1.7) * 5;
+      const a = base + t * 0.18;
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 10]); ctx.lineDashOffset = -t * 4;
+      ctx.beginPath(); ctx.arc(cx, cy, r + drift * 0.4, 0, 6.2832); ctx.stroke();
+      ctx.setLineDash([]);
+      const rr = r + drift + 4;
+      const px = cx + rr * Math.cos(a), py = cy + rr * Math.sin(a);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(px, py, 3.6, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 0.28;
+      for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(cx + (rr + k * 5) * Math.cos(a - k * 0.12), cy + (rr + k * 5) * Math.sin(a - k * 0.12), 2.2 - k * 0.4, 0, 6.2832); ctx.fill(); }
+    }
+    ctx.restore();
+  });
+
+  /* the center light: God, who loves first */
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 0.075);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#f4c24f'); g.addColorStop(1, 'rgba(244,194,79,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, s * 0.075 * (1 + 0.05 * Math.sin(t * 2)), 0, 6.2832); ctx.fill();
+}
+
+function startGalaxy() {
+  cancelAnimationFrame(raf);
+  if (reduce) { drawGalaxy(0); return; }
+  const t0 = performance.now();
+  (function loop(now) { drawGalaxy((now - t0) / 1000); raf = requestAnimationFrame(loop); })(t0);
+}
+window.addEventListener('resize', () => { if ($('s-galaxy').classList.contains('on') && reduce) drawGalaxy(0); });
+</script>
+</body>
+</html>
