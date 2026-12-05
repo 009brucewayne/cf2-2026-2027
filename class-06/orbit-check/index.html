@@ -94,10 +94,10 @@
   .orbit-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
   .orbit-list li { border: 1px solid var(--line); border-left: 3px solid var(--oc, var(--line-2)); border-radius: 4px; padding: 6px 10px; font-size: 15px; font-weight: 600; color: var(--text); background: var(--card); }
   .orbit-list li:nth-child(1), .legend li:nth-child(1), .picks .pick:nth-child(1) { --oc: var(--o-god); }
-  .orbit-list li:nth-child(2), .legend li:nth-child(2), .picks .pick:nth-child(2) { --oc: var(--o-heaven); }
-  .orbit-list li:nth-child(3), .legend li:nth-child(3), .picks .pick:nth-child(3) { --oc: var(--o-parents); }
-  .orbit-list li:nth-child(4), .legend li:nth-child(4), .picks .pick:nth-child(4) { --oc: var(--o-friends); }
-  .orbit-list li:nth-child(5), .legend li:nth-child(5), .picks .pick:nth-child(5) { --oc: var(--o-self); }
+  .orbit-list li:nth-child(2), .legend li:nth-child(2), .picks .pick:nth-child(2) { --oc: var(--o-self); }
+  .orbit-list li:nth-child(3), .legend li:nth-child(3), .picks .pick:nth-child(3) { --oc: var(--o-heaven); }
+  .orbit-list li:nth-child(4), .legend li:nth-child(4), .picks .pick:nth-child(4) { --oc: var(--o-parents); }
+  .orbit-list li:nth-child(5), .legend li:nth-child(5), .picks .pick:nth-child(5) { --oc: var(--o-friends); }
   .orbit-list li:nth-child(6), .legend li:nth-child(6), .picks .pick:nth-child(6) { --oc: var(--o-work); }
   .key { display: grid; gap: 10px; margin-top: 4px; }
   .key div { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; color: var(--muted); }
@@ -415,10 +415,10 @@ const SOURCES = {
 /* ===== Orbits, in the Order of Love, with one doable action each ===== */
 const ORBITS = [
   { id: 'god',     name: 'God',                action: 'Give God five quiet minutes each morning this week, phone in another room. Say thanks, then listen.' },
+  { id: 'self',    name: 'Self',               action: 'Each night this week, name one thing you did well and one thing to fix tomorrow. Thank God, then go to sleep.' },
   { id: 'heaven',  name: 'Heavenly family',    action: 'Pray one Eternal Rest for someone who died, every night this week.' },
   { id: 'parents', name: 'Parents and family', action: 'Once a day this week, do one job at home before anyone asks you.' },
   { id: 'friends', name: 'Friends',            action: 'Pick one friend you trust. Ask how they are really doing, then listen with your phone away.' },
-  { id: 'self',    name: 'Self',               action: 'Each night this week, name one thing you did well and one thing to fix tomorrow. Thank God, then go to sleep.' },
   { id: 'work',    name: 'Work',               action: 'Greet every teacher, coach or boss by name this week. Be on time, be polite, and keep private things private.' }
 ];
 
@@ -437,6 +437,20 @@ const CARDS = [
       { t: 'neglect', text: 'Go up anyway. You are really sorry, and staying seated would make everyone ask questions.', why: 'Being sorry matters a lot. But after a mortal sin, the Church asks you to go to Confession before Communion.' },
       { t: 'ordered', text: 'Stay in the pew, make a spiritual communion, and get to Confession this week.', why: 'After a mortal sin, Confession comes before Communion. Staying seated is not shame. It is the way back. Not sure if it was mortal? Ask a priest.' },
       { t: 'excess',  text: 'Stop coming to Mass until you feel worthy again.', why: 'None of us earns Communion. Keep coming to Sunday Mass, and go to Confession. Running away is not the answer.' }
+    ] },
+  { orbit: 'self', src: 'matt1815',
+    text: 'Your friends roast each other all the time. Lately the jokes about your weight really sting, and you laugh along so nobody thinks you are too sensitive.',
+    a: [
+      { t: 'neglect', text: 'Keep laughing. The friendship matters more than your feelings.', why: 'Loving your friends does not mean letting them chip away at you. You matter to God too.' },
+      { t: 'excess',  text: 'Roast back harder, about the thing they are most insecure about.', why: 'Payback just spreads the hurt. Mockery wounds people God loves.' },
+      { t: 'ordered', text: 'Tell one friend privately and calmly that those jokes hurt, and ask them to stop.', why: 'Jesus says to go to your brother alone first. It is honest and kind. If it keeps up, tell a parent or counselor.' }
+    ] },
+  { orbit: 'self', src: 'ccc1806',
+    text: 'It is 11 PM. A friend texts that she is having a really bad night and wants to call. You have a final at 8 AM and you are exhausted.',
+    a: [
+      { t: 'excess',  text: 'Stay on the phone until 3 AM. A real friend never hangs up.', why: 'Make sure she is safe first. But staying up until 3 every time wrecks you and helps nobody long term. That is not prudence.' },
+      { t: 'neglect', text: 'Leave her on read and go to sleep. Your grades come first.', why: 'Your sleep matters, but ignoring a friend in pain is not the answer. Her need is real tonight too.' },
+      { t: 'ordered', text: 'Call for a little while, make sure she is safe, and plan to talk after your test. If she talks about hurting herself, tell an adult now.', why: 'Prudence weighs real care for her and real care for you. If she talks about hurting herself, tell an adult right away, even if she asked you not to. You can also call or text 988.' }
     ] },
   { orbit: 'heaven', src: 'ccc971',
     text: 'A friend says, "Catholics worship Mary and the saints instead of God." You are not sure how to answer.',
@@ -473,20 +487,6 @@ const CARDS = [
       { t: 'ordered', text: 'Do not react, and tell the group, or one friend, that it is her private thing and you are out.', why: 'Stepping out costs a little and protects someone who is not in the chat. If it keeps spreading, tell a trusted adult.' },
       { t: 'excess',  text: 'Tell the whole chat that everyone in it is a horrible person.', why: 'Name what was wrong, not who is evil. Leave hearts to God.' }
     ] },
-  { orbit: 'self', src: 'matt1815',
-    text: 'Your friends roast each other all the time. Lately the jokes about your weight really sting, and you laugh along so nobody thinks you are too sensitive.',
-    a: [
-      { t: 'neglect', text: 'Keep laughing. The friendship matters more than your feelings.', why: 'Loving your friends does not mean letting them chip away at you. You matter to God too.' },
-      { t: 'excess',  text: 'Roast back harder, about the thing they are most insecure about.', why: 'Payback just spreads the hurt. Mockery wounds people God loves.' },
-      { t: 'ordered', text: 'Tell one friend privately and calmly that those jokes hurt, and ask them to stop.', why: 'Jesus says to go to your brother alone first. It is honest and kind. If it keeps up, tell a parent or counselor.' }
-    ] },
-  { orbit: 'self', src: 'ccc1806',
-    text: 'It is 11 PM. A friend texts that she is having a really bad night and wants to call. You have a final at 8 AM and you are exhausted.',
-    a: [
-      { t: 'excess',  text: 'Stay on the phone until 3 AM. A real friend never hangs up.', why: 'Make sure she is safe first. But staying up until 3 every time wrecks you and helps nobody long term. That is not prudence.' },
-      { t: 'neglect', text: 'Leave her on read and go to sleep. Your grades come first.', why: 'Your sleep matters, but ignoring a friend in pain is not the answer. Her need is real tonight too.' },
-      { t: 'ordered', text: 'Call for a little while, make sure she is safe, and plan to talk after your test. If she talks about hurting herself, tell an adult now.', why: 'Prudence weighs real care for her and real care for you. If she talks about hurting herself, tell an adult right away, even if she asked you not to. You can also call or text 988.' }
-    ] },
   { orbit: 'work', src: 'ccc2187',
     text: 'Your first job, at a boba shop, schedules you every Sunday morning. You are saving for a car, and your parents say it is up to you.',
     a: [
@@ -496,8 +496,8 @@ const CARDS = [
     ] }
 ];
 
-/* Planet colors, one per orbit, same order as ORBITS: Sun, Moon, Earth, Neptune, Saturn, Jupiter. Color only. */
-const OCOL = ['#f4c24f', '#cfd6de', '#4f9fe6', '#2cb3a5', '#ecdca2', '#d09a68'];
+/* Planet colors, one per orbit, same order as ORBITS: Sun, Saturn, Moon, Earth, Neptune, Jupiter. Color only. */
+const OCOL = ['#f4c24f', '#ecdca2', '#cfd6de', '#4f9fe6', '#2cb3a5', '#d09a68'];
 
 const LABEL = { ordered: 'In order', excess: 'Out of order', neglect: 'Out of order' };
 
