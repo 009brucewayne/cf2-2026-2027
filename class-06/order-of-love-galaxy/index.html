@@ -41,7 +41,7 @@ canvas:active{cursor:grabbing}
 <body>
 <div id="panel"><h1></h1><ul></ul><div id="legend" style="display:none"></div><div class="c"></div><div class="q"></div></div>
 <div id="sinbox" class="hint"></div>
-<div id="help"><b>Next</b>Right, Down, PageDown, Space, Enter<br><b>Back</b>Left, Up, PageUp, Backspace<br><b>Jump</b>0 to 7 (0 intro, 1 God, 2 Heaven, 3 Family, 4 Friends, 5 You, 6 Work, 7 Summary)<br><b>S</b>Sin on and off<br><b>H</b>This help<br><b>F</b>Full screen<br><b>Mouse</b>Drag to turn, wheel to zoom</div>
+<div id="help"><b>Next</b>Right, Down, PageDown, Space, Enter<br><b>Back</b>Left, Up, PageUp, Backspace<br><b>Jump</b>0 to 7 (0 intro, 1 God, 2 You, 3 Heaven, 4 Family, 5 Friends, 6 Work, 7 Summary)<br><b>S</b>Sin on and off<br><b>H</b>This help<br><b>F</b>Full screen<br><b>Mouse</b>Drag to turn, wheel to zoom</div>
 <div id="hint">H for help</div>
 <div id="err">This page needs WebGL. Please open it in Chrome or Edge.</div>
 <script>
@@ -241,19 +241,19 @@ function mkLabel(txt,cls,stopsList,anchor,dy){
 var tmpV=new T.Vector3(),cent=new T.Vector3();
 function centroid(g){cent.set(0,0,0);for(var i=0;i<g.stars.length;i++)cent.add(g.stars[i].pos);cent.multiplyScalar(1/g.stars.length);return cent;}
 GROUPS.forEach(function(g){
-  var L=mkLabel(g.n,g.lab||'',[g.ring===3?6:g.ring+2],function(){var c=centroid(g);return tmpV.copy(c);},g.cnt>2?-30:-26);
+  var L=mkLabel(g.n,g.lab||'',[g.ring+3],function(){var c=centroid(g);return tmpV.copy(c);},g.cnt>2?-30:-26);
   L.el.style.color=RC[g.ring].t;L.el.style.opacity=0;
   if(g.n==='Mary')L.dy=-34;
 });
 RINGS.forEach(function(R,i){var L=mkLabel(R.title,'ring',[7],function(){var a=R.ta;return tmpV.set(Math.cos(a)*R.r,0,Math.sin(a)*R.r);},-16);L.el.style.color=RC[i].t;});
-mkLabel('You','gold',[5],function(){return tmpV.copy(SP);},-62).el.style.color=RCSELF.t;
+mkLabel('You','gold',[2],function(){return tmpV.copy(SP);},-62).el.style.color=RCSELF.t;
 mkLabel('God','gold',[1],function(){return tmpV.set(0,0,0);},-70);
-var labUnder=mkLabel('under God too','sub',[3],function(){var a=1.45;return tmpV.set(Math.cos(a)*9.6,0,Math.sin(a)*9.6);},14);labUnder.el.style.color=RC[1].t;labUnder.el.style.fontSize='clamp(13px,1.1vw,22px)';
+var labUnder=mkLabel('under God too','sub',[4],function(){var a=1.45;return tmpV.set(Math.cos(a)*9.6,0,Math.sin(a)*9.6);},14);labUnder.el.style.color=RC[1].t;labUnder.el.style.fontSize='clamp(13px,1.1vw,22px)';
 var orbLabs=ORB.map(function(o){var L=mkLabel(o.n,o.cls,[],function(){return tmpV.copy(o.lp);},-14);L.special='orb';return L;});
 var labTemp=mkLabel('Temperance','gold',[],function(){return tmpV.set(0,0,-BAL.rz*.55).add(SP);},-12);labTemp.el.style.color=RCSELF.t;labTemp.special='temp';
 
 /* ---------- panel ---------- */
-var PANELS=[["The Order of Love", ["Your life is a universe of relationships. Love keeps it in order.", "Every star is someone you love. Gold threads tie each one to God.", "God at the center. Every love has its place.", "When love is in order, everything shines."], "St. Augustine: virtue is the order of love. City of God XV.22", "Who are five stars in your galaxy?"], ["God First, at the Center", ["He reached first. Every good act is you reaching back.", "Agape: love that wills your good.", "His love is a free gift, already offered. We only have to receive it and answer."], "1 John 4:19", "How do you answer God's love on an ordinary day?"], ["Heaven's Family", ["Mary: your mother. Jesus gave her to you from the cross.", "Angels: a guardian for each of you, to protect and guide.", "Saints: older brothers and sisters, praying for you now.", "Holy souls: we help them with Mass, prayer, sacrifice and almsgiving. They can pray for us too."], "John 19:26-27 · CCC 958", "Which saint or angel will you ask for help this week?"], ["Parents and Family", ["Honor your father and your mother.", "Their authority comes from God, for your good. Honor them, even on hard days.", "Honor the role. Keep your dignity. If an order is clearly wrong, obey God first.", "If anyone hurts you, telling a safe adult is never dishonor."], "Exodus 20:12 · Acts 5:29", "What does honoring a parent look like on a day you disagree?"], ["Friends, and Love for Everyone", ["Agape for everyone. Friendship with a few.", "Friendly with all. Friends with few.", "Test before you trust.", "Romance: one person, kept pure, ordered to marriage."], "Sirach 6:6-7", "What is the difference between a friendly person and a real friend?"], ["Yourself, Rightly Loved", ["“You shall love your neighbor as yourself.” As yourself, so it starts inside.", "Three ways to love yourself wrong: vanity, self-hatred, lukewarm.", "Temperance loves yourself rightly: honest, with no masks, and kind, the way God talks to you."], "Mark 12:31 · CCC 1809", "Which wrong way is the easiest trap for a teen today, and why?"], ["Work, and Everyone Else", ["At work: cordial, professional, careful.", "Be polite to everyone. Keep private things private.", "Keep a written record of anything serious."], "Matthew 10:16", "What do you keep private at school or work, and why?"], ["Love in Order", ["God first. Then heaven's family, parents and family, friends, yourself, work.", "Every choice answers God's love. A good act says yes. A sin says no.", "When you and other people clash, it depends on the situation. The right answer never compromises what the Church teaches."], "CCC 1849", "Think of a time two loves pulled you opposite ways. What would the order ask of you?"]];
+var PANELS=[["The Order of Love", ["Your life is a universe of relationships. Love keeps it in order.", "Every star is someone you love. Gold threads tie each one to God.", "God at the center. Every love has its place.", "When love is in order, everything shines."], "St. Augustine: virtue is the order of love. City of God XV.22", "Who are five stars in your galaxy?"], ["God First, at the Center", ["He reached first. Every good act is you reaching back.", "Agape: love that wills your good.", "His love is a free gift, already offered. We only have to receive it and answer."], "1 John 4:19", "How do you answer God's love on an ordinary day?"], ["Yourself, Rightly Loved", ["“You shall love your neighbor as yourself.” As yourself, so it starts inside.", "Three ways to love yourself wrong: vanity, self-hatred, lukewarm.", "Temperance loves yourself rightly: honest, with no masks, and kind, the way God talks to you."], "Mark 12:31 · CCC 1809", "Which wrong way is the easiest trap for a teen today, and why?"], ["Heaven's Family", ["Mary: your mother. Jesus gave her to you from the cross.", "Angels: a guardian for each of you, to protect and guide.", "Saints: older brothers and sisters, praying for you now.", "Holy souls: we help them with Mass, prayer, sacrifice and almsgiving. They can pray for us too."], "John 19:26-27 · CCC 958", "Which saint or angel will you ask for help this week?"], ["Parents and Family", ["Honor your father and your mother.", "Their authority comes from God, for your good. Honor them, even on hard days.", "Honor the role. Keep your dignity. If an order is clearly wrong, obey God first.", "If anyone hurts you, telling a safe adult is never dishonor."], "Exodus 20:12 · Acts 5:29", "What does honoring a parent look like on a day you disagree?"], ["Friends, and Love for Everyone", ["Agape for everyone. Friendship with a few.", "Friendly with all. Friends with few.", "Test before you trust.", "Romance: one person, kept pure, ordered to marriage."], "Sirach 6:6-7", "What is the difference between a friendly person and a real friend?"], ["Work, and Everyone Else", ["At work: cordial, professional, careful.", "Be polite to everyone. Keep private things private.", "Keep a written record of anything serious."], "Matthew 10:16", "What do you keep private at school or work, and why?"], ["Love in Order", ["God first. Then yourself, heaven's family, parents and family, friends, work.", "Every choice answers God's love. A good act says yes. A sin says no.", "When you and other people clash, it depends on the situation. The right answer never compromises what the Church teaches."], "CCC 1849", "Think of a time two loves pulled you opposite ways. What would the order ask of you?"]];
 var SINTXT={on:["Sin is a failure of love for God and neighbor. It dims the light.", "CCC 1849"],off:["Confession brings the light back: a new possibility to convert and to recover grace.", "CCC 1446"],hint:"Press S: see what sin does to the light."};
 var panelEl=document.getElementById('panel'),pH=panelEl.querySelector('h1'),pUl=panelEl.querySelector('ul'),pC=panelEl.querySelector('.c'),pQ=panelEl.querySelector('.q'),sinBox=document.getElementById('sinbox');
 var capKey=-1,capTimer=null,capOverTimer=null;
@@ -264,14 +264,14 @@ function showSin(txt,cite){
 var legendEl=document.getElementById('legend');
 function buildLegend(on){
   legendEl.style.display=on?'flex':'none';if(!on||legendEl.childNodes.length)return;
-  [['God','#FFC864'],['Heavenly family',RC[0].h],['Family',RC[1].h],['Friends',RC[2].h],['You',RCSELF.h],['Work',RC[3].h]].forEach(function(x){
+  [['God','#FFC864'],['You',RCSELF.h],['Heavenly family',RC[0].h],['Family',RC[1].h],['Friends',RC[2].h],['Work',RC[3].h]].forEach(function(x){
     var sp=document.createElement('span'),i=document.createElement('i');i.style.background=x[1];i.style.boxShadow='0 0 8px '+x[1];sp.appendChild(i);sp.appendChild(document.createTextNode(x[0]));legendEl.appendChild(sp);});
 }
 function showCap(n,delay){
   if(n===capKey)return;capKey=n;
   panelEl.classList.remove('on');clearTimeout(capTimer);
   capTimer=setTimeout(function(){
-    var P=PANELS[n];var AC=n===2?RC[0]:n===3?RC[1]:n===4?RC[2]:n===6?RC[3]:n===5?RCSELF:null;panelEl.style.setProperty('--ac',AC?AC.t:'#f4cf85');panelEl.style.setProperty('--acb',AC?AC.h+'88':'rgba(244,207,133,.45)');buildLegend(n===7);pH.textContent=P[0];pUl.textContent='';
+    var P=PANELS[n];var AC=n===3?RC[0]:n===4?RC[1]:n===5?RC[2]:n===6?RC[3]:n===2?RCSELF:null;panelEl.style.setProperty('--ac',AC?AC.t:'#f4cf85');panelEl.style.setProperty('--acb',AC?AC.h+'88':'rgba(244,207,133,.45)');buildLegend(n===7);pH.textContent=P[0];pUl.textContent='';
     P[1].forEach(function(x){var li=document.createElement('li');li.textContent=x;pUl.appendChild(li);});
     pC.textContent=P[2];pQ.textContent='';var b=document.createElement('b');b.textContent='ASK';pQ.appendChild(b);pQ.appendChild(document.createTextNode(P[3]));
     panelEl.classList.add('on');},delay==null?650:delay);
@@ -284,10 +284,10 @@ function CS(tx,ty,tz,theta,phi,dist){return{tx:tx,ty:ty,tz:tz,theta:theta,phi:ph
 var STOPS=[
  {c:CS(0,0,0,.55,1.2,66),dur:2.6,drift:.012,god:.8,rings:[1,1,1,1],src:0},
  {c:CS(0,0,0,.2,1.28,30),dur:2.4,drift:0,god:1,rings:[.4,.4,.4,.4],src:0},
+ {c:CS(SP.x,0,SP.z,.4,1.14,8.6),dur:2.2,drift:.004,god:.45,rings:[.15,.15,.15,.15],src:0},
  {c:CS(0,0,0,.5,1.02,13.5),dur:2.2,drift:.007,god:.5,rings:[1,.14,.14,.14],src:0},
  {c:CS(0,0,0,.2,1.02,23),dur:2.2,drift:.006,god:.5,rings:[.14,1,.14,.14],src:0},
  {c:CS(0,0,0,.5,1.02,33),dur:2.2,drift:.005,god:.5,rings:[.14,.14,1,.14],src:0},
- {c:CS(SP.x,0,SP.z,.4,1.14,8.6),dur:2.2,drift:.004,god:.45,rings:[.15,.15,.15,.15],src:0},
  {c:CS(0,0,0,.3,1.02,44),dur:2.2,drift:.004,god:.5,rings:[.14,.14,.14,1],src:0},
  {c:CS(0,0,0,.6,1.0,44),dur:2.6,drift:.03,god:.85,rings:[1,1,1,1],src:0}
 ];
@@ -349,7 +349,7 @@ function frame(){
   var kf=Math.min(1,dt*2.2);
   for(var i=0;i<4;i++)focus.r[i]+=(S.rings[i]-focus.r[i])*kf;
   focus.god+=(S.god-focus.god)*kf;focus.source+=(S.src-focus.source)*kf;
-  focus.hs+=((stop===2?1:0)-focus.hs)*kf;
+  focus.hs+=((stop===3?1:0)-focus.hs)*kf;
   /* camera */
   var k=1;if(tw){tw.t+=dt;k=Math.min(1,tw.t/tw.dur);var e=ease(k);for(var f in tw.to)cur[f]=lerp(tw.from[f],tw.to[f],e);if(k>=1)tw=null;}
   drift+=dt*S.drift;
@@ -376,23 +376,23 @@ function frame(){
   ca.copy(selfWarm).lerp(selfCold,sinF);
   var inten=(1-.78*sinF)*(.94+.06*Math.sin(time*.9))+selfPulse*.5;
   selfHalo.material.color.copy(ca);selfCore.material.color.copy(ca).lerp(new T.Color(1,.85,.7),.35*(1-sinF));selfFlare.material.color.copy(ca);
-  selfHalo.material.opacity=clamp(.85*inten,0,1);selfCore.material.opacity=clamp(inten,0,1);selfFlare.material.opacity=clamp((.22+.3*(stop===5?1:0))*inten,0,1);
+  selfHalo.material.opacity=clamp(.85*inten,0,1);selfCore.material.opacity=clamp(inten,0,1);selfFlare.material.opacity=clamp((.22+.3*(stop===2?1:0))*inten,0,1);
   var ss=(1+selfPulse*.6);
   selfHalo.position.copy(SP);selfCore.position.copy(SP);selfFlare.position.copy(SP);
   var gs=(stop===1)?1:0;sunK+=(gs-sunK)*Math.min(1,dt*2.2);
   sunHalo.material.opacity=clamp((.9+.1*sunK)*(1-.55*sinF),0,1);sunHalo.scale.setScalar(9+2*sunK+.3*Math.sin(time*.8));
   sunCore.material.opacity=clamp((1)*(1-.5*sinF),0,1);sunCore.scale.setScalar(2.8+.6*sunK);
   sunFlare.material.opacity=clamp((.45+.2*sunK)*(1-.6*sinF),0,1);sunFlare.scale.setScalar(13+3*sunK);sunFlare.material.rotation=-time*.03;
-  selfHalo.scale.setScalar(5.8*ss*(1-.25*sinF));selfCore.scale.setScalar(1.9*ss);selfFlare.scale.setScalar((stop===5?4.6:4)*ss*(1-.3*sinF));selfFlare.material.rotation=time*.04;
+  selfHalo.scale.setScalar(5.8*ss*(1-.25*sinF));selfCore.scale.setScalar(1.9*ss);selfFlare.scale.setScalar((stop===2?4.6:4)*ss*(1-.3*sinF));selfFlare.material.rotation=time*.04;
   /* threads */
   var tp=0,tcI=0;
   for(i=0;i<threadItems.length;i++){
     var t=threadItems[i];
     var tgtLv=sinOn?.07:(waveR>=t.dist?1:.07);
     t.lv+=(tgtLv-t.lv)*Math.min(1,dt*(sinOn?1.1:3.5));
-    var rf=t.self?(stop===5||stop===1?1:.55):focus.r[t.s.ring];
-    var base=t.self?(stop===5?.8:.55):.5;
-    var amp=t.lv*(t.self?(.3+.7*(stop===5||stop===1?1:.5)):(.25+.75*rf))*.42;
+    var rf=t.self?(stop===2||stop===1?1:.55):focus.r[t.s.ring];
+    var base=t.self?(stop===2?.8:.55):.5;
+    var amp=t.lv*(t.self?(.3+.7*(stop===2||stop===1?1:.5)):(.25+.75*rf))*.42;
     var endp=t.self?SP:t.s.pos;
     for(var sg=0;sg<SEG;sg++){
       for(var q=0;q<2;q++){
@@ -432,15 +432,15 @@ function frame(){
     if(rr>=1){scene.remove(ripple.sp);ripple.sp.material.dispose();ripple=null;}}
   /* orbits */
   var oFade=0,col=0;
-  if(stop===5){oFade=sstep(.6,1.9,stopT);col=ease(clamp((stopT-5.5)/3.2,0,1));}
+  if(stop===2){oFade=sstep(.6,1.9,stopT);col=ease(clamp((stopT-5.5)/3.2,0,1));}
   ORB.forEach(function(o){o.line.visible=oFade>.005;});
   if(oFade>.005)updOrbits(col,oFade);
   /* labels */
   camera.updateMatrixWorld();
   for(i=0;i<labels.length;i++){
     var L=labels[i],want=0;
-    if(L.special==='orb')want=stop===5?sstep(1.6,2.6,stopT)*(1-sstep(.1,.35,col)):0;
-    else if(L.special==='temp')want=stop===5?sstep(.9,1,col):0;
+    if(L.special==='orb')want=stop===2?sstep(1.6,2.6,stopT)*(1-sstep(.1,.35,col)):0;
+    else if(L.special==='temp')want=stop===2?sstep(.9,1,col):0;
     else want=L.stops.indexOf(stop)>=0?sstep(.9,1.6,stopT):0;
     
     L.vis+=(want-L.vis)*Math.min(1,dt*3.5);
